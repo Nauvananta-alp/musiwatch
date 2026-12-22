@@ -1,0 +1,48 @@
+# kode aplikasi: akhir Praktik 3, uji: Praktik 4a
+$ pytest -q
+FFFFFFFF.F                                                               [100%]
+=================================== FAILURES ===================================
+/tmp/tmp.X43ELtcQ5n/api/tests/test_security.py:7: AssertionError: assert 404 == 401
+/tmp/tmp.X43ELtcQ5n/api/tests/test_security.py:11: assert 404 == 403
+/tmp/tmp.X43ELtcQ5n/api/tests/test_security.py:15: assert 404 == 200
+/tmp/tmp.X43ELtcQ5n/api/tests/test_security.py:19: AssertionError: assert 200 == 401
+/tmp/tmp.X43ELtcQ5n/api/tests/test_security.py:22: AssertionError: assert 200 == 401
+/tmp/tmp.X43ELtcQ5n/api/tests/test_security.py:25: AssertionError: assert 200 == 401
+/tmp/tmp.X43ELtcQ5n/api/tests/test_security.py:31: assert (422 == 200)
+/tmp/tmp.X43ELtcQ5n/api/tests/test_security.py:38: KeyError: 'results'
+/tmp/tmp.X43ELtcQ5n/api/tests/test_security.py:54: AssertionError: assert 200 == 401
+=============================== warnings summary ===============================
+../../venv/lib/python3.12/site-packages/starlette/testclient.py:40
+  /tmp/venv/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_security.py::test_tanpa_token_401 - AssertionError: assert 404 == 401
+ +  where 404 = <Response [404 Not Found]>.status_code
+ +    where <Response [404 Not Found]> = get('/v1/stations/S-001/measurements')
+ +      where get = <starlette.testclient.TestClient object at 0x7f20feba2030>.get
+FAILED tests/test_security.py::test_wilayah_lain_403 - assert 404 == 403
+ +  where 404 = <Response [404 Not Found]>.status_code
+FAILED tests/test_security.py::test_wilayah_sendiri_200 - assert 404 == 200
+ +  where 404 = <Response [404 Not Found]>.status_code
+FAILED tests/test_security.py::test_alg_none_ditolak - AssertionError: assert 200 == 401
+ +  where 200 = <Response [200 OK]>.status_code
+ +    where <Response [200 OK]> = get('/v1/stations', headers={'Authorization': 'Bearer eyJhbGciOiAibm9uZSIsICJ0eXAiOiAiSldUIn0.eyJzdWIiOiAieCIsICJyb2xlIjogImFkbWluIn0.'})
+ +      where get = <starlette.testclient.TestClient object at 0x7f20feba2030>.get
+FAILED tests/test_security.py::test_audiens_salah_ditolak - AssertionError: assert 200 == 401
+ +  where 200 = <Response [200 OK]>.status_code
+ +    where <Response [200 OK]> = get('/v1/stations', headers={'Authorization': 'Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1LWliLTEiLCJyb2xlIjoicGV0dWdhcyIsInJlZ2lvbiI...eZlYWvkAkHD2MMmj_MvwKUQ7ZhkI425KBtLbjNE--tLP-HNPVY_6yffnW8tKmodGqLRgOe0V2MBSAXdpEt6cFR6Ybj8nn1bmQmy1usN-5JMsUPi9dpMIw'})
+ +      where get = <starlette.testclient.TestClient object at 0x7f20feba2030>.get
+FAILED tests/test_security.py::test_token_kedaluwarsa_ditolak - AssertionError: assert 200 == 401
+ +  where 200 = <Response [200 OK]>.status_code
+ +    where <Response [200 OK]> = get('/v1/stations', headers={'Authorization': 'Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1LWliLTEiLCJyb2xlIjoicGV0dWdhcyIsInJlZ2lvbiI...y-48QCBCfoXcMgAxthrgl-6uXIAOy-GBbMa1u0nieidlpYyFJkh1qtwmIFgGSHgqgx7nHx-LgNtwfpG-rV9SKUSm3WbNV10Rx7NOkCHEzB4soyoka3SPA'})
+ +      where get = <starlette.testclient.TestClient object at 0x7f20feba2030>.get
+FAILED tests/test_security.py::test_push_wilayah_lain_ditolak - assert (422 == 200)
+ +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+FAILED tests/test_security.py::test_push_ubah_baris_wilayah_lain_ditolak - KeyError: 'results'
+FAILED tests/test_security.py::test_payload_diubah_ditolak - AssertionError: assert 200 == 401
+ +  where 200 = <Response [200 OK]>.status_code
+ +    where <Response [200 OK]> = get('/v1/stations', headers={'Authorization': 'Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiAidS1pYi0xIiwgInJvbGUiOiAiYWRtaW4iLCAicmVnaW9...S6CJtwZsj1pcLnsud3kDQLpgIb7HtXLJ4kRC3qV9DUBWA6fCpqT7jyjgGnP2s43L8EoCv4bwJwsNbod_QSJ2Auunuj2tmYcZaHzjqMui_K7ehOHPctFsQ'})
+ +      where get = <starlette.testclient.TestClient object at 0x7f20feba2030>.get
+9 failed, 1 passed, 1 warning in 0.30s

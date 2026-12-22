@@ -1,0 +1,16 @@
+[05:43:32] login dengan kata sandi salah: Nama pengguna atau kata sandi salah
+[05:43:47] login petugas.ib lewat https://10.0.2.2:8443 berhasil
+[05:44:02] S-001 (wilayah sendiri): Total 1: tersinkron 1, menunggu 0, konflik 0
+[05:44:13] S-002 (wilayah lain): S-002  pH 7.5  NTU -  v- ✖ ditolak (di luar wilayah)  (d398b71a)
+[05:44:13] --- penyimpanan token
+[05:44:13] isi shared_prefs/auth.xml: /wZ3TsEkoZVAOvHJAk2hA/9Z... (892 karakter)
+[05:44:13] berisi JWT polos (diawali 'eyJ')? False
+[05:44:13] baris logcat yang memuat 'eyJ' atau 'Bearer': 0
+[05:44:13] --- sesi ditolak server saat ada data offline
+[05:44:17] mode pesawat: enabled
+[05:44:35] offline: Total 4: tersinkron 1, menunggu 2, konflik 0
+[05:44:54] kunci JWT server diganti, token lama tidak berlaku lagi
+[05:44:58] mode pesawat: disabled
+[05:45:00] tombol di aplikasi: SESI BERAKHIR. MASUK LAGI
+[05:45:02] outbox tetap ada: Total 4: tersinkron 1, menunggu 2, konflik 0
+[05:45:17] setelah masuk lagi: Total 4: tersinkron 3, menunggu 0, konflik 0
