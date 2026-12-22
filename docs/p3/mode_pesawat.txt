@@ -1,0 +1,21 @@
+[05:23:37] cursor server sebelum uji: 3
+[05:23:41] mode pesawat: enabled
+[05:24:33] di aplikasi (offline): Total 5: tersinkron 0, menunggu 5, konflik 0
+[05:24:33] baris baru di server selama offline: 0
+[05:24:38] aplikasi ditutup, pid: '' (kosong = proses mati)
+[05:24:42] mode pesawat: disabled
+[05:24:42] 5 pengukuran sampai di server 4 detik setelah mode pesawat dimatikan, aplikasi tidak dibuka
+[05:25:02] pull: 5 baris, id unik 5
+    change_seq=4 id=939f0a5a ph=7.1 ntu=12.0 version=1
+    change_seq=5 id=9abb4d93 ph=7.3 ntu=15.0 version=1
+    change_seq=6 id=4355aa73 ph=6.8 ntu=22.0 version=1
+    change_seq=7 id=f1fd0c88 ph=6.5 ntu=31.0 version=1
+    change_seq=8 id=1cb71acc ph=7.0 ntu=18.0 version=1
+[05:25:10] di aplikasi (online): Total 5: tersinkron 5, menunggu 0, konflik 0
+[05:25:10] --- uji konflik: baris yang sama diubah di server dan di ponsel yang offline
+[05:25:14] mode pesawat: enabled
+[05:25:14] petugas lain mengubah pH menjadi 6.2 di server: {"results": [{"id": "f1fd0c88-2398-4c92-a541-853aaf94904e", "status": "updated", "version": 2}]}
+[05:25:25] di aplikasi (offline, pH dikoreksi menjadi 6.9): Total 5: tersinkron 4, menunggu 1, konflik 0
+[05:25:29] mode pesawat: disabled
+[05:25:31] setelah online: Total 5: tersinkron 4, menunggu 0, konflik 1
+[05:25:31] di server tetap ph=6.2 version=2 (tidak tertimpa)

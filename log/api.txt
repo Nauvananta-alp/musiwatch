@@ -1,0 +1,24 @@
+INFO:     Started server process [7]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     172.18.0.1:41222 - "POST /v1/sync/push HTTP/1.1" 200 OK
+INFO:     172.18.0.1:41238 - "POST /v1/sync/push HTTP/1.1" 200 OK
+INFO:     172.18.0.1:41242 - "POST /v1/sync/push HTTP/1.1" 200 OK
+INFO:     172.18.0.1:41246 - "POST /v1/sync/push HTTP/1.1" 200 OK
+INFO:     172.18.0.1:41258 - "POST /v1/sync/push HTTP/1.1" 200 OK
+INFO:     172.18.0.1:41260 - "GET /v1/sync/pull?since=0 HTTP/1.1" 200 OK
+discarding closed connection: <psycopg.Connection [BAD] at 0x7f548ab16750>
+error connecting in 'pool-1': [Errno -3] Temporary failure in name resolution
+INFO:     172.18.0.1:40024 - "GET /v1/sync/pull?since=0&limit=500 HTTP/1.1" 200 OK
+INFO:     172.18.0.1:55114 - "GET /v1/sync/pull?since=3&limit=500 HTTP/1.1" 200 OK
+INFO:     172.18.0.1:44812 - "POST /v1/sync/push HTTP/1.1" 200 OK
+INFO:     172.18.0.1:44808 - "POST /v1/sync/push HTTP/1.1" 200 OK
+INFO:     172.18.0.1:44812 - "GET /v1/sync/pull?since=0 HTTP/1.1" 200 OK
+INFO:     172.18.0.1:44808 - "GET /v1/sync/pull?since=0 HTTP/1.1" 200 OK
+INFO:     172.18.0.1:44814 - "GET /v1/sync/pull?since=3&limit=500 HTTP/1.1" 200 OK
+INFO:     172.18.0.1:53220 - "GET /v1/sync/pull?since=3&limit=500 HTTP/1.1" 200 OK
+INFO:     172.18.0.1:36578 - "POST /v1/sync/push HTTP/1.1" 200 OK
+INFO:     172.18.0.1:55270 - "POST /v1/sync/push HTTP/1.1" 200 OK
+INFO:     172.18.0.1:55270 - "GET /v1/sync/pull?since=8 HTTP/1.1" 200 OK
+INFO:     172.18.0.1:55274 - "GET /v1/sync/pull?since=3&limit=500 HTTP/1.1" 200 OK
