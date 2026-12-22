@@ -25,7 +25,7 @@ jobs:
           print("set -euo pipefail\nset -x")
           print("\n".join(re.findall(r"<!-- uji -->\n```bash\n(.*?)```", open("README.md").read(), re.S)))
           P
-          bash /tmp/readme.sh 2>&1 | grep -vE '^ (Container|Network|Volume|Image)|^#[0-9]+ ' | tee "$GITHUB_WORKSPACE/docs/p5/readme_dari_nol.txt"
+          bash /tmp/readme.sh 2>&1 | grep -vE '^ (Container|Network|Volume|Image)|^#[0-9]+ |^ [0-9a-f]{12} |^ *$' | sed -E 's/eyJ[A-Za-z0-9_.-]+/<token>/g' | tee "$GITHUB_WORKSPACE/docs/p5/readme_dari_nol.txt"
           docker compose -f deploy/docker-compose.yml down -v >/dev/null 2>&1
       - name: Latihan rollback
         run: |
@@ -60,19 +60,7 @@ jobs:
         with: { image: '${{ env.IMAGE }}', severity-cutoff: critical, only-fixed: true, fail-build: false, output-format: json, output-file: /tmp/grype.json }
       - name: Ringkas temuan Grype
         run: |
-          python3 - <<'P' | tee docs/p5/grype.txt
-          import collections, json, os
-          g = json.load(open("/tmp/grype.json")); m = g["matches"]
-          print("image:", os.environ["IMAGE"]); d = g["descriptor"]; print("grype", d["version"])
-          print("aturan: gagal bila ada temuan Critical yang sudah punya perbaikan (only-fixed: true)")
-          c = collections.Counter(x["vulnerability"]["severity"] for x in m)
-          print("temuan yang sudah punya perbaikan:", len(m), dict(c)); print("critical:", c.get("Critical", 0), "->", "GAGAL" if c.get("Critical") else "LULUS")
-          print(f"{'PAKET':28}{'TERPASANG':22}{'DIPERBAIKI DI':22}{'JENIS':8}{'TINGKAT':10}KERENTANAN")
-          o = ["Critical", "High", "Medium", "Low", "Negligible", "Unknown"]
-          for x in sorted(m, key=lambda x: o.index(x["vulnerability"]["severity"])):
-              a, v = x["artifact"], x["vulnerability"]
-              print(f"{a['name']:28}{a['version']:22}{','.join(v['fix']['versions']):22}{a['type']:8}{v['severity']:10}{v['id']}")
-          P
+          python3 scripts/ringkas_grype.py /tmp/grype.json "$IMAGE" | tee docs/p5/grype.txt
       - name: Simpan hasil ke branch hasil-p5
         if: always()
         run: |

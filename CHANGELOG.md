@@ -17,6 +17,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan [Semantic V
 ### Fixed
 - Kontainer API kini berhenti dengan benar saat dimatikan. Sebelumnya sinyal berhenti tidak sampai ke Uvicorn,
   sehingga pod tertahan sekitar 30 detik di status Terminating.
+- PyJWT diperbarui dari 2.9.0 ke 2.15.1 untuk menutup kerentanan critical GHSA-ffc3-869f-jxw9 yang ditemukan gate
+  Grype. FastAPI diperbarui ke 0.168.4 (Starlette 1.11.2) untuk tiga kerentanan high.
 - Data uji 300.000 baris tidak lagi ikut termuat saat database baru dibuat.
 
 ## [0.4.0] - 2026-12-22
