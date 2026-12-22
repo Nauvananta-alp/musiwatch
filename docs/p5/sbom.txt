@@ -1,0 +1,8 @@
+image : ghcr.io/nauvananta-alp/musiwatch-api:d14bc20685757f15f40a6053f061bbe163ca4ed1
+format: SPDX-2.3 dibuat oleh ['Organization: Anchore, Inc', 'Tool: syft-v1.57.2', 'Tool: buildkit-v0.35.2']
+jumlah paket: 125
+per jenis: {'deb': 87, 'pypi': 31, 'generic': 1}
+- fastapi 0.168.4  lisensi MIT  pkg:pypi/fastapi@0.168.4
+- pyjwt 2.15.1  lisensi MIT  pkg:pypi/pyjwt@2.15.1
+- psycopg 3.2.3  lisensi LicenseRef-GNU-Lesser-General-Public-License-v3--LGPLv3-  pkg:pypi/psycopg@3.2.3
+provenance: SLSA
