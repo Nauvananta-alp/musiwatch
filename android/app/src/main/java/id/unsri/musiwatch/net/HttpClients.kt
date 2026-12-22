@@ -42,5 +42,5 @@ suspend fun loadStations(client: OkHttpClient, limit: Int = 50, offset: Int = 0)
     withContext(Dispatchers.IO) {
         val t0 = SystemClock.elapsedRealtime()
         client.newCall(Request.Builder().url("$BASE_URL/v1/stations?limit=$limit&offset=$offset").build())
-            .execute().use { r -> (SystemClock.elapsedRealtime() - t0) to (r.body?.string() ?: "") }
+            .execute().use { r -> val body = r.body?.string() ?: ""; (SystemClock.elapsedRealtime() - t0) to body }
     }

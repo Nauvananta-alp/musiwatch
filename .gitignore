@@ -13,6 +13,7 @@ deploy/certs/
 android/**/build/
 android/.gradle/
 android/local.properties
+.kotlin/
 *.iml
 .idea/
 

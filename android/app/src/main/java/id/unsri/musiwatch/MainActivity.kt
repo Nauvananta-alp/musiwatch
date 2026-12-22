@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
 
         val profil = EditText(this).apply {
             hint = "Profil jaringan (full / hsdpa / edge)"
-            setText("full")
+            setText(intent.getStringExtra("profil") ?: "full")   // bisa diisi lewat adb: --es profil hsdpa
             inputType = InputType.TYPE_CLASS_TEXT
         }
         val btnStations = Button(this).apply { text = "Muat 50 stasiun x10" }
