@@ -1,0 +1,14 @@
+# idle
+$ docker stats --no-stream 5f9dbb3cdfa5e385196111ec3e5b745d3e4cd5f5208372f7e5e749f00c412bb4 115910e57be3547c275d44b1ee90fca05ae28f4985aebe7bb0e7c50d1d7fcd31
+CONTAINER ID   NAME           CPU %     MEM USAGE / LIMIT     MEM %     NET I/O         BLOCK I/O     PIDS
+5f9dbb3cdfa5   deploy-api-1   0.11%     32.33MiB / 256MiB     12.63%    1.33kB / 724B   0B / 0B       7
+115910e57be3   deploy-db-1    0.02%     20.82MiB / 15.61GiB   0.13%     1.4kB / 126B    0B / 28.7kB   6
+
+# selama 200 permintaan beruntun GET /v1/stations?limit=500 (gzip), satu contoh per detik
+deploy-api-1 cpu=0.42% mem=32.33MiB / 256MiB (12.63%) pids=7
+deploy-api-1 cpu=0.10% mem=32.33MiB / 256MiB (12.63%) pids=7
+deploy-api-1 cpu=51.40% mem=34.05MiB / 256MiB (13.30%) pids=7
+deploy-api-1 cpu=50.07% mem=33.71MiB / 256MiB (13.17%) pids=7
+deploy-api-1 cpu=41.17% mem=33.89MiB / 256MiB (13.24%) pids=7
+
+200 permintaan selesai dalam 2.84 detik, gagal 0

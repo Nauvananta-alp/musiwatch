@@ -1,0 +1,64 @@
+docker.io/library/python:3.12-slim
+docker.io/library/python:3.12
+# ukuran image
+$ docker images musiwatch/api
+WARNING: This output is designed for human readability. For machine-readable output, please use --format.
+IMAGE                   ID             DISK USAGE   CONTENT SIZE   EXTRA
+musiwatch/api:0.2.0     dbd602f80bd6        246MB         59.1MB        
+musiwatch/api:full      9c005b062ced       1.67GB          428MB        
+musiwatch/api:nocache   2de523c5c306        246MB         59.1MB        
+musiwatch/api:slim      9e925391e8e8        246MB         59.1MB        
+
+slim: 59130040 byte
+full: 428342720 byte
+nocache: 59129748 byte
+
+# waktu build ulang setelah satu baris main.py berubah (3 ulangan, detik)
+ulangan 1 slim: 0.70
+ulangan 1 full: 0.61
+ulangan 1 nocache: 6.33
+ulangan 2 slim: 0.64
+ulangan 2 full: 0.50
+ulangan 2 nocache: 7.19
+ulangan 3 slim: 1.00
+ulangan 3 full: 0.49
+ulangan 3 nocache: 6.26
+
+# langkah pada build ulang terakhir, varian slim
+#1 DONE 0.0s
+#1 DONE 0.0s
+#2 DONE 0.2s
+#3 DONE 0.0s
+#4 DONE 0.0s
+#5 [1/6] FROM docker.io/library/python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14
+#5 DONE 0.1s
+#4 DONE 0.0s
+#6 [3/6] COPY requirements.txt .
+#6 CACHED
+#7 [2/6] WORKDIR /app
+#7 CACHED
+#8 [4/6] RUN pip install --no-cache-dir -r requirements.txt
+#8 CACHED
+#9 [5/6] COPY app/ ./app/
+#9 DONE 0.3s
+#10 [6/6] RUN useradd --create-home appuser
+#10 DONE 0.1s
+#11 DONE 0.1s
+
+# langkah pada build ulang terakhir, varian nocache
+#1 DONE 0.0s
+#1 DONE 0.0s
+#2 DONE 0.0s
+#3 DONE 0.0s
+#4 [1/5] FROM docker.io/library/python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14
+#4 DONE 0.0s
+#5 DONE 0.0s
+#6 [2/5] WORKDIR /app
+#6 CACHED
+#7 [3/5] COPY . .
+#7 DONE 0.0s
+#8 [4/5] RUN pip install --no-cache-dir -r requirements.txt
+#8 DONE 3.9s
+#9 [5/5] RUN useradd --create-home appuser
+#9 DONE 0.2s
+#10 DONE 2.0s
