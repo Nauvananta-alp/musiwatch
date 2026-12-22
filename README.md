@@ -40,8 +40,6 @@ BASE=http://localhost:8000 HTTPS_URL=https://<endpoint-dosen> N=10 scripts/measu
 python3 scripts/summarize_latency.py docs/p1_curl.csv > docs/p1_tabel_curl.md
 ```
 
-Bila dosen belum memberi endpoint HTTPS, pakai endpoint HTTPS publik apa saja dan catat alamatnya di `docs/P1.md`.
-
 ### 3. Klien Android (P1.1 profil jaringan dan P1.3)
 
 Ikuti `android/README.md`.
