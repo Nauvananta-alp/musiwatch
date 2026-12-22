@@ -1,0 +1,32 @@
+# Bukti P2: Docker Compose, varian Dockerfile, dan Kubernetes lokal (kind). Hasil didorong ke branch hasil-p2.
+name: p2-container
+on:
+  push: { branches: [uji-p2] }
+  workflow_dispatch:
+permissions: {}
+concurrency: { group: p2-container, cancel-in-progress: true }
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Kata sandi acak untuk run ini
+        run: |
+          PW=$(openssl rand -hex 16); echo "::add-mask::$PW"
+          echo "DB_PASSWORD=$PW" > deploy/.env
+      - name: Kumpulkan bukti
+        run: |
+          mkdir -p log; set -o pipefail
+          timeout 1500 scripts/p2_uji.sh 2>&1 | tee log/p2.txt
+      - name: Simpan hasil ke branch hasil-p2
+        if: always()
+        run: |
+          PW=$(cut -d= -f2 deploy/.env)
+          grep -rl "$PW" docs log | xargs -r sed -i "s/$PW/***/g"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan hasil-p2 && git reset -q
+          git add -f log; [ -d docs/p2 ] && git add -f docs/p2
+          git commit -qm "Hasil uji P2 dari run ${{ github.run_id }}" && git push -f origin hasil-p2
