@@ -1,0 +1,8 @@
+INSERT 0 300000
+DROP INDEX
+ANALYZE
+ count  
+--------
+ 300000
+(1 row)
+

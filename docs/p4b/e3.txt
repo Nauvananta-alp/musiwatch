@@ -1,0 +1,7 @@
+# e3: satu query GROUP BY, dengan indeks
+throughput : 16.64 req/s (4501 permintaan)
+p50/p95/p99: 5.0 ms / 6.6 ms / 8.1 ms
+error rate : 0.00 %
+threshold  : LULUS
+CPU deploy-db-1: median 1%, maks 4%  (54 sampel)
+CPU deploy-api-1: median 4%, maks 4%  (54 sampel)

@@ -92,6 +92,13 @@ Uji keamanan: `cd api && pip install -r requirements.txt -r requirements-dev.txt
 `api/db/002_users.sql`. Agar aplikasi memercayai sertifikat, pasang `rootCA.pem` dari `mkcert -CAROOT` di emulator lewat
 Settings > Security > Encryption & credentials > Install a certificate. Lembar kerja: `docs/P4a.md`.
 
+## Menjalankan Praktik 4b
+
+Setelah langkah Praktik 4a, stack juga menyalakan Prometheus (http://localhost:9090) dan Grafana
+(http://localhost:3000, dashboard **MusiWatch RED**). `scripts/p4b_uji.sh` menjalankan eksperimen E1 sampai E3
+(sekitar 15 menit) dan menulis hasilnya ke `docs/p4b/`. Skrip ini menambah 300.000 baris data uji setiap kali
+dijalankan; mulai dari volume kosong agar hasilnya sebanding. Lembar kerja: `docs/P4b.md`.
+
 ## Catatan perubahan dari modul
 
 - `scripts/measure_latency.sh`: modul mengambil ETag dengan `curl -sI` (permintaan HEAD). FastAPI menjawab HEAD
