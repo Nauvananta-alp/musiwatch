@@ -1,0 +1,32 @@
+# Bukti P4b: log terstruktur, dashboard RED, eksperimen k6 E1-E3, dan perilaku health. Hasil ke branch hasil-p4b.
+name: p4b-observability
+on:
+  push: { branches: [uji-p4b] }
+  workflow_dispatch:
+permissions: {}
+concurrency: { group: p4b-observability, cancel-in-progress: true }
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with: { python-version: '3.12' }
+      - name: Eksperimen
+        run: |
+          mkdir -p log; set -o pipefail
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q mkcert libnss3-tools >/dev/null
+          pip install -q playwright 2>&1 | tail -2
+          PW=$(openssl rand -hex 16); echo "::add-mask::$PW"; echo "DB_PASSWORD=$PW" > deploy/.env
+          scripts/p4b_uji.sh 2>&1 | tee log/p4b.txt
+      - name: Simpan hasil ke branch hasil-p4b
+        if: always()
+        run: |
+          PW=$(cut -d= -f2 deploy/.env); grep -rlI "$PW" docs log | xargs -r sed -i "s/$PW/***/g"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan hasil-p4b && git reset -q
+          git add -f log; for f in docs/p4b docs/img/p4b_red.png; do [ -e $f ] && git add -f $f; done
+          git commit -qm "Hasil uji P4b dari run ${{ github.run_id }}" && git push -f origin hasil-p4b

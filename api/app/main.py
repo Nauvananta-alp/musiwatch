@@ -1,18 +1,20 @@
-# Sumber: Modul Praktikum P1 L1 + P2 L1 + P3 L2 + P4a L2 (semua endpoint /v1/* dilindungi kecuali login)
+# Sumber: Modul Praktikum P1 L1 + P2 L1 + P3 L2 + P4a L2 + P4b L1 (log terstruktur dan /metrics)
 import hashlib, json, os, random, time
 from datetime import datetime, timezone
 from fastapi import Depends, FastAPI, Request, Response
 from fastapi.middleware.gzip import GZipMiddleware
 from .auth import current_user, router as auth_router
 from .measurements import router as measurements_router
+from .observability import setup as setup_observability
 from .stations import STATIONS
 from .sync import pool, router as sync_router
 
-app = FastAPI(title="MusiWatch API - Praktik 4a")
+app = FastAPI(title="MusiWatch API - Praktik 4b")
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.include_router(auth_router)
 app.include_router(sync_router)
 app.include_router(measurements_router)
+setup_observability(app)
 
 @app.get("/v1/stations")
 def list_stations(request: Request, response: Response, limit: int = 50, offset: int = 0,
