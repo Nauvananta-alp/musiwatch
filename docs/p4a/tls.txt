@@ -1,0 +1,60 @@
+$ curl -v --cacert "$(mkcert -CAROOT)/rootCA.pem" https://localhost:8443/health/live
+* Host localhost:8443 was resolved.
+* IPv6: ::1
+* IPv4: 127.0.0.1
+*   Trying [::1]:8443...
+* ALPN: curl offers h2,http/1.1
+* TLSv1.3 (OUT), TLS handshake, Client hello (1):
+* SSL Trust Anchors:
+*   CAfile: /home/runner/.local/share/mkcert/rootCA.pem
+*   CApath: /etc/ssl/certs
+* TLSv1.3 (IN), TLS handshake, Server hello (2):
+* TLSv1.3 (IN), TLS change cipher, Change cipher spec (1):
+* TLSv1.3 (IN), TLS handshake, Encrypted Extensions (8):
+* TLSv1.3 (IN), TLS handshake, Certificate (11):
+* TLSv1.3 (IN), TLS handshake, CERT verify (15):
+* TLSv1.3 (IN), TLS handshake, Finished (20):
+* TLSv1.3 (OUT), TLS change cipher, Change cipher spec (1):
+* TLSv1.3 (OUT), TLS handshake, Finished (20):
+* SSL connection using TLSv1.3 / TLS_AES_128_GCM_SHA256 / x25519 / RSASSA-PSS
+* ALPN: server accepted h2
+* Server certificate:
+*   subject: O=mkcert development certificate; OU=runner@runnervmee2he
+*   start date: Dec 22 05:38:42 2026 GMT
+*   expire date: Mar 22 05:38:42 2029 GMT
+*   issuer: O=mkcert development CA; OU=runner@runnervmee2he; CN=mkcert runner@runnervmee2he
+*   Certificate level 0: Public key type RSA (2048/112 Bits/secBits), signed using sha256WithRSAEncryption
+*   Certificate level 1: Public key type RSA (3072/128 Bits/secBits), signed using sha256WithRSAEncryption
+*   subjectAltName: "localhost" matches cert's "localhost"
+* SSL certificate verified via OpenSSL.
+* Established connection to localhost (::1 port 8443) from ::1 port 43050 
+* using HTTP/2
+> GET /health/live HTTP/2
+> Host: localhost:8443
+> User-Agent: curl/8.18.0
+> Accept: */*
+> 
+* Request completely sent off
+* TLSv1.3 (IN), TLS handshake, Newsession Ticket (4):
+< HTTP/2 200 
+< alt-svc: h3=":8443"; ma=2592000
+< content-type: application/json
+< date: Tue, 22 Dec 2026 05:39:11 GMT
+< server: Caddy
+< server: uvicorn
+< content-length: 18
+< 
+* Connection #0 to host localhost:8443 left intact
+{"status":"alive"}
+
+$ curl https://localhost:8443/health/live      # klien yang tidak memercayai CA mkcert
+curl: (60) SSL certificate OpenSSL verify result: unable to get local issuer certificate (20)
+
+$ curl http://localhost:8000/health/live
+curl: (7) Failed to connect to localhost port 8000 after 0 ms: Could not connect to server
+
+$ docker compose ps
+NAME             IMAGE                 COMMAND                  SERVICE   CREATED          STATUS                   PORTS
+deploy-api-1     musiwatch/api:0.4.0   "sh -c 'uvicorn app.…"   api       10 seconds ago   Up 4 seconds             8000/tcp
+deploy-caddy-1   caddy:2.8-alpine      "caddy run --config …"   caddy     10 seconds ago   Up 4 seconds             80/tcp, 443/tcp, 2019/tcp, 443/udp, 0.0.0.0:8443->8443/tcp, [::]:8443->8443/tcp
+deploy-db-1      postgres:16-alpine    "docker-entrypoint.s…"   db        10 seconds ago   Up 9 seconds (healthy)   127.0.0.1:5432->5432/tcp

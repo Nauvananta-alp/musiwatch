@@ -75,6 +75,23 @@ scripts/test_sync.sh
 Di aplikasi, buka **Pengukuran lapangan (P3)**, simpan data saat mode pesawat, lalu matikan mode pesawat.
 Uji otomatis: `python3 scripts/p3_uji_android.py docs/img`. Lembar kerja: `docs/P3.md`.
 
+## Menjalankan Praktik 4a
+
+Kebutuhan tambahan: mkcert dan openssl. Mulai praktik ini API hanya bisa diakses lewat `https://localhost:8443`.
+
+```bash
+scripts/gen_keys.sh && scripts/gen_certs.sh
+docker compose -f deploy/docker-compose.yml up -d --build
+scripts/apply_users.sh
+export TOKEN=$(scripts/login.sh petugas.ib musiwatch-lab-1)
+scripts/test_sync.sh
+```
+
+Uji keamanan: `cd api && pip install -r requirements.txt -r requirements-dev.txt`, lalu
+`DATABASE_URL=postgresql://musiwatch:<DB_PASSWORD>@localhost:5432/musiwatch pytest -q`. Akun contoh ada di
+`api/db/002_users.sql`. Agar aplikasi memercayai sertifikat, pasang `rootCA.pem` dari `mkcert -CAROOT` di emulator lewat
+Settings > Security > Encryption & credentials > Install a certificate. Lembar kerja: `docs/P4a.md`.
+
 ## Catatan perubahan dari modul
 
 - `scripts/measure_latency.sh`: modul mengambil ETag dengan `curl -sI` (permintaan HEAD). FastAPI menjawab HEAD
