@@ -92,8 +92,11 @@ def push(perubahan):
 
 def buka():
     adb("shell", "am", "start", "-W", "-n", f"{PKG}/.MainActivity")
-    ketuk("Pengukuran lapangan")
     time.sleep(2)
+    # setelah proses dimatikan, Android membuka lagi layar terakhir; tekan tombol hanya bila masih di layar utama
+    if not any(n.get("content-desc") == "input-ph" for n in layar()):
+        ketuk("Pengukuran lapangan")
+        time.sleep(2)
 
 
 awal = pull()["next_cursor"]
