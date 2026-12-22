@@ -2,7 +2,11 @@
 // TAMBAHAN: fungsi uji /v1/flaky dan muat stasiun, sebagai kerangka layar praktik.
 package id.unsri.musiwatch.net
 
+import android.content.Context
 import android.os.SystemClock
+import id.unsri.musiwatch.auth.AuthInterceptor
+import id.unsri.musiwatch.auth.Sesi
+import id.unsri.musiwatch.auth.TokenStore
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
@@ -10,12 +14,14 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
-const val BASE_URL = "http://10.0.2.2:8000"   // localhost laptop dilihat dari emulator
+const val BASE_URL = "https://10.0.2.2:8443"  // P4a: lewat Caddy (TLS); 10.0.2.2 = laptop dari emulator
 
-fun buildClient(withRetry: Boolean): OkHttpClient {
+/** [ctx] diisi untuk endpoint yang butuh token; kosong untuk login. */
+fun buildClient(withRetry: Boolean, ctx: Context? = null): OkHttpClient {
     val b = OkHttpClient.Builder()
         .connectTimeout(5, TimeUnit.SECONDS)
         .readTimeout(10, TimeUnit.SECONDS)
+    if (ctx != null) b.addInterceptor(AuthInterceptor({ TokenStore.load(ctx) }, { Sesi.berakhir(ctx) }))
     if (withRetry) b.addInterceptor(RetryInterceptor())
     return b.build()
 }

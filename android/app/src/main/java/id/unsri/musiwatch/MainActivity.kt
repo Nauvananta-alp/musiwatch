@@ -51,7 +51,8 @@ class MainActivity : ComponentActivity() {
             text = "Server: $BASE_URL\n"
         }
         val btnPengukuran = Button(this).apply { text = "Pengukuran lapangan (P3)" }
-        buttons = listOf(btnPengukuran, btnStations, btnNoRetry, btnRetry)
+        val btnLogin = Button(this).apply { text = "Masuk / ganti akun (P4a)" }
+        buttons = listOf(btnLogin, btnPengukuran, btnStations, btnNoRetry, btnRetry)
 
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -68,6 +69,7 @@ class MainActivity : ComponentActivity() {
         }
         setContentView(root)
 
+        btnLogin.setOnClickListener { startActivity(Intent(this, LoginActivity::class.java)) }
         btnPengukuran.setOnClickListener { startActivity(Intent(this, PengukuranActivity::class.java)) }
         btnStations.setOnClickListener { muatStasiun(profil.text.toString().ifBlank { "?" }) }
         btnNoRetry.setOnClickListener { ujiFlaky(withRetry = false) }
@@ -76,7 +78,7 @@ class MainActivity : ComponentActivity() {
 
     /** Muat 50 stasiun sebanyak [ulang] kali dengan satu klien (koneksi pertama baru, sisanya dipakai ulang). */
     private fun muatStasiun(profil: String, ulang: Int = 10) = jalankan {
-        val client = buildClient(withRetry = false)
+        val client = buildClient(withRetry = false, applicationContext)
         val durasi = mutableListOf<Long>()
         tulis("\n== Muat 50 stasiun, profil: $profil ==")
         repeat(ulang) { i ->
@@ -100,7 +102,7 @@ class MainActivity : ComponentActivity() {
     private fun ujiFlaky(withRetry: Boolean) = jalankan {
         val label = if (withRetry) "DENGAN retry" else "TANPA retry"
         tulis("\n== /v1/flaky 20x $label ==")
-        val hasil = runFlakyTest(buildClient(withRetry), n = 20)
+        val hasil = runFlakyTest(buildClient(withRetry, applicationContext), n = 20)
         hasil.forEachIndexed { i, r ->
             val status = if (r.ok) "sukses" else "gagal"
             tulis("#${i + 1}: $status (kode ${r.code ?: "-"}) ${r.durationMs} ms")

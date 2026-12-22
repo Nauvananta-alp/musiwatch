@@ -22,6 +22,9 @@ abstract class MeasurementDao {
     @Query("SELECT * FROM measurements WHERE syncState = 'PENDING'")
     abstract suspend fun pending(): List<MeasurementEntity>
 
+    @Query("DELETE FROM measurements WHERE syncState != 'PENDING'")
+    abstract suspend fun hapusSelainPending()
+
     @Query("SELECT * FROM measurements WHERE id = :id")
     abstract suspend fun byId(id: String): MeasurementEntity?
 
@@ -33,6 +36,7 @@ abstract class MeasurementDao {
     open suspend fun applyPushResults(results: List<PushResult>) {
         for (r in results) when (r.status) {
             "created", "updated", "duplicate" -> setSyncState(r.id, "SYNCED", r.version)
+            "forbidden", "invalid_station" -> setSyncState(r.id, "REJECTED", byId(r.id)?.version)   // P4a
             "conflict" -> setSyncState(r.id, "CONFLICT", byId(r.id)?.version)
         }
     }

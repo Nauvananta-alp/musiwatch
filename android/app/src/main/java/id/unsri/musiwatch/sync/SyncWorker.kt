@@ -13,7 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
-    private val api = SyncApi(buildClient(withRetry = false), BASE_URL)  // retry diatur WorkManager
+    private val api = SyncApi(buildClient(withRetry = false, applicationContext), BASE_URL)  // retry diatur WorkManager
     private val prefs = applicationContext.getSharedPreferences("sync", Context.MODE_PRIVATE)
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
@@ -32,6 +32,8 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                 prefs.edit().putLong("cursor", cursor).apply()
             } while (page.hasMore)
             Result.success()
+        } catch (e: TokenDitolakException) {
+            Result.failure()                                  // P4a: tunggu login ulang; baris PENDING tetap tersimpan
         } catch (e: IOException) {
             Result.retry()                                    // WorkManager mengatur backoff
         }

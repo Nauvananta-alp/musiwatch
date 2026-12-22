@@ -48,6 +48,9 @@ data class ServerChange(
 fun MeasurementEntity.toChange() = Change(id, version, stationId, officerId, ph, turbidityNtu, tempC, note,
     Instant.ofEpochMilli(measuredAt).toString(), deleted)
 
+/** Token ditolak server. Bukan IOException agar WorkManager tidak mencoba ulang tanpa henti. */
+class TokenDitolakException : Exception("401")
+
 class SyncApi(private val client: OkHttpClient, private val baseUrl: String) {
     private val json = Json { ignoreUnknownKeys = true }
     private val jsonType = "application/json".toMediaType()
@@ -56,6 +59,7 @@ class SyncApi(private val client: OkHttpClient, private val baseUrl: String) {
         val req = Request.Builder().url("$baseUrl/v1/sync/push")
             .post(json.encodeToString(batch).toRequestBody(jsonType)).build()
         client.newCall(req).execute().use { r ->
+            if (r.code == 401) throw TokenDitolakException()
             if (!r.isSuccessful) throw IOException("push gagal: ${r.code}")
             return json.decodeFromString(r.body!!.string())
         }
@@ -63,6 +67,7 @@ class SyncApi(private val client: OkHttpClient, private val baseUrl: String) {
 
     fun pull(since: Long): PullResponse {
         client.newCall(Request.Builder().url("$baseUrl/v1/sync/pull?since=$since").build()).execute().use { r ->
+            if (r.code == 401) throw TokenDitolakException()
             if (!r.isSuccessful) throw IOException("pull gagal: ${r.code}")
             return json.decodeFromString(r.body!!.string())
         }
