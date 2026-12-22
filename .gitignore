@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Rahasia dan konfigurasi lokal (dipakai mulai Praktik 2 dan 4a)
+.env
+deploy/.env
+deploy/secrets/
+deploy/certs/
+
+# Android Studio / Gradle (bila proyek Android disimpan di repo ini)
+android/**/build/
+android/.gradle/
+android/local.properties
+*.iml
+.idea/
+
+# Sistem
+.DS_Store
+Thumbs.db
