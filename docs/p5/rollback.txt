@@ -1,0 +1,98 @@
+Creating cluster "musiwatch-rb" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+Set kubectl context to "kind-musiwatch-rb"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-musiwatch-rb
+
+Thanks for using kind! 😊
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Image: "musiwatch/api:0.5.0" with ID "sha256:f7f50270a4df8a8391dcbcf7f31307deffb8466892c28b20f9f05a741dd2334d" not yet present on node "musiwatch-rb-control-plane", loading...
+Image: "musiwatch/api:0.5.1" with ID "sha256:42306d2f3b01998a9d82ff49542078a0afa1c414557ada030bac53b752bb44ee" not yet present on node "musiwatch-rb-control-plane", loading...
+deployment.apps/db created
+service/db created
+configmap/db-schema created
+secret/db-secret created
+secret/api-secret created
+secret/jwt-keys created
+deployment.apps/musiwatch-api created
+service/musiwatch-api created
+deployment.apps/musiwatch-api resource requirements updated
+deployment.apps/musiwatch-api image updated
+Waiting for deployment "musiwatch-api" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "musiwatch-api" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "musiwatch-api" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "musiwatch-api" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "musiwatch-api" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "musiwatch-api" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "musiwatch-api" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "musiwatch-api" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "musiwatch-api" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "musiwatch-api" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "musiwatch-api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "musiwatch-api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "musiwatch-api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "musiwatch-api" rollout to finish: 1 old replicas are pending termination...
+deployment "musiwatch-api" successfully rolled out
+>>> Deploy versi rusak v0.5.1 (rollout akan macet; pod lama tetap melayani)
+deployment.apps/musiwatch-api image updated
+Waiting for deployment spec update to be observed...
+Waiting for deployment "musiwatch-api" rollout to finish: 0 out of 3 new replicas have been updated...
+Waiting for deployment "musiwatch-api" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "musiwatch-api" rollout to finish: 1 out of 3 new replicas have been updated...
+error: timed out waiting for the condition
+>>> Rollout macet seperti diharapkan
+NAME                             READY   STATUS    RESTARTS   AGE
+musiwatch-api-5455bb94f-44qcf    1/1     Running   0          111s
+musiwatch-api-5455bb94f-8wcl6    1/1     Running   0          72s
+musiwatch-api-5455bb94f-j5sf6    1/1     Running   0          84s
+musiwatch-api-5d66767bc4-p7bpv   0/1     Running   0          60s
+>>> Alamat pod di Service (hanya ready=true yang menerima trafik)
+musiwatch-api-5455bb94f-44qcf ready=true
+musiwatch-api-5455bb94f-j5sf6 ready=true
+musiwatch-api-5455bb94f-8wcl6 ready=true
+musiwatch-api-5d66767bc4-p7bpv ready=false
+Warning: resource deployments/musiwatch-api was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/musiwatch-api rolled back
+deployment "musiwatch-api" successfully rolled out
+>>> Pulih dalam 0 detik
+deployment.apps/musiwatch-api 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+4         <none>
+5         <none>
+
+image aktif: musiwatch/api:0.5.0

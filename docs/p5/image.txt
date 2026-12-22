@@ -1,0 +1,15 @@
+Name:      ghcr.io/nauvananta-alp/musiwatch-api:d14bc20685757f15f40a6053f061bbe163ca4ed1
+MediaType: application/vnd.oci.image.index.v1+json
+Digest:    sha256:f2a2f875324e99124b228ead962e84fe03ae68e3670a33caf4d05f000e32aa44
+           
+Manifests: 
+  Name:        ghcr.io/nauvananta-alp/musiwatch-api:d14bc20685757f15f40a6053f061bbe163ca4ed1@sha256:4459efef2d94fd9c6e1c6068d0a3d9d17552669f811a0b6a04545234b2288470
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/amd64
+               
+  Name:        ghcr.io/nauvananta-alp/musiwatch-api:d14bc20685757f15f40a6053f061bbe163ca4ed1@sha256:a8eb5e0b3f8d64a17bb28cd225770e4f371066573cb0df58183fb2144b82c86b
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    vnd.docker.reference.digest: sha256:4459efef2d94fd9c6e1c6068d0a3d9d17552669f811a0b6a04545234b2288470
+    vnd.docker.reference.type:   attestation-manifest
