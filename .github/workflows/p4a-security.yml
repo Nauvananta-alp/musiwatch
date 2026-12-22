@@ -14,13 +14,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0 }
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with: { python-version: '3.12' }
       - name: API, pytest, TLS, dan secret
         run: |
           mkdir -p log docs/img docs/p4a; set -o pipefail
           sudo apt-get update -q >/dev/null; sudo apt-get install -y -q mkcert libnss3-tools >/dev/null
           PW=$(openssl rand -hex 16); echo "::add-mask::$PW"; echo "DB_PASSWORD=$PW" > deploy/.env
           python3 -m venv /tmp/venv; . /tmp/venv/bin/activate
-          pip install -q -r api/requirements.txt -r api/requirements-dev.txt
+          pip install -q -r api/requirements.txt -r api/requirements-dev.txt 2>&1 | tee log/pip.txt
           scripts/p4a_uji_api.sh 2>&1 | tee log/api_uji.txt
       - name: Build aplikasi
         run: |
