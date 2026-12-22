@@ -62,6 +62,19 @@ scripts/p2_kind.sh                       # deploy ke Kubernetes lokal
 `scripts/p2_uji.sh` mengulang seluruh pengukuran dan menulis hasilnya ke `docs/p2/`. Lembar kerja: `docs/P2.md`.
 Hapus cluster dengan `kind delete cluster --name musiwatch`.
 
+## Menjalankan Praktik 3
+
+Skema database hanya dimuat saat volume kosong, jadi hapus volume Praktik 2 dulu (data lama ikut terhapus):
+
+```bash
+docker compose -f deploy/docker-compose.yml down -v
+docker compose -f deploy/docker-compose.yml up -d --build
+scripts/test_sync.sh
+```
+
+Di aplikasi, buka **Pengukuran lapangan (P3)**, simpan data saat mode pesawat, lalu matikan mode pesawat.
+Uji otomatis: `python3 scripts/p3_uji_android.py docs/img`. Lembar kerja: `docs/P3.md`.
+
 ## Catatan perubahan dari modul
 
 - `scripts/measure_latency.sh`: modul mengambil ETag dengan `curl -sI` (permintaan HEAD). FastAPI menjawab HEAD

@@ -1,0 +1,7 @@
+# database hidup
+{"status":"ready"} (HTTP 200)
+# database dihentikan
+{"status":"not-ready"} (HTTP 503)
+{"status":"alive"} (HTTP 200)
+# database dinyalakan lagi
+{"status":"ready"} (HTTP 200)
