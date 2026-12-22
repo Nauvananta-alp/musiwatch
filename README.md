@@ -1,110 +1,112 @@
 # MusiWatch
 
-Repositori praktikum FSK4110 Komputasi Bergerak dan Awan, Universitas Sriwijaya. MusiWatch terdiri dari API
-(Python/FastAPI) dan klien Android (Kotlin) untuk petugas pemantau kualitas air Sungai Musi. Repositori ini
-dipakai untuk seluruh praktik; setiap praktik dikumpulkan sebagai tag Git (`p1-final`, `p2-final`, dan seterusnya).
+Sistem pemantauan kualitas air Sungai Musi untuk praktikum FSK4110 Komputasi Bergerak dan Awan, Universitas Sriwijaya.
+Petugas mencatat pengukuran di aplikasi Android walau tanpa sinyal, lalu data dikirim ke server saat jaringan kembali.
 
-## Isi repositori (Praktik 1)
+| Bagian | Teknologi | Folder |
+| --- | --- | --- |
+| API | Python 3.12, FastAPI, PostgreSQL 16 | `api/` |
+| Aplikasi | Kotlin, Room, WorkManager, OkHttp | `android/` |
+| Deployment | Docker Compose, Caddy (TLS), Kubernetes (kind), Prometheus, Grafana | `deploy/` |
+| Pipeline | GitHub Actions: test, build dan pindai, staging | `.github/workflows/ci-cd.yml` |
 
-| Path | Isi |
-| --- | --- |
-| `api/` | API FastAPI: `/v1/stations` (paginasi, gzip, ETag) dan `/v1/flaky` (simulasi server tidak stabil) |
-| `android/` | Klien Android: timeout, retry berbatas dengan backoff dan jitter, layar uji |
-| `scripts/measure_latency.sh` | Pengukuran latency dengan curl, keluaran CSV |
-| `scripts/summarize_latency.py` | Menghitung median dan maksimum dari CSV menjadi tabel Markdown |
-| `scripts/profil_jaringan.sh` | Membatasi jaringan ke API setara full, hsdpa, atau edge (`tc netem`) |
-| `scripts/uji_android.py` | Menekan tombol aplikasi lewat adb, menyimpan hasil dan tangkapan layar |
-| `.github/workflows/p1-android.yml` | Build aplikasi dan uji di emulator API 36 |
-| `docs/P1.md` | Lembar kerja Praktik 1; data mentah di `docs/p1_curl.csv` dan `docs/p1_android.txt` |
+## Menjalankan dari nol
 
-## Menjalankan Praktik 1 dari nol
+### 1. Kebutuhan
 
-Kebutuhan: Python 3.12, curl, bash (Linux, macOS, atau WSL2), Android Studio dengan emulator API 36.
+- Linux, macOS, atau WSL2 di Windows, dengan `bash`, `git`, `curl`, `openssl`, dan `python3`
+- Docker dengan Compose v2 (`docker compose version`)
+- mkcert. Ubuntu: `sudo apt install mkcert libnss3-tools`. macOS: `brew install mkcert`
+- Port 8443, 5432, 9090, dan 3000 tidak sedang dipakai
 
-### 1. API
+### 2. Ambil kode dan siapkan rahasia
 
 ```bash
-cd api
-python3 -m venv .venv
-source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-uvicorn app.main:app --host 0.0.0.0 --port 8000
+git clone https://github.com/Nauvananta-alp/musiwatch.git
+cd musiwatch
 ```
 
-Cek dari terminal lain: `curl -s "localhost:8000/v1/stations?limit=2"` harus mengembalikan 2 item dan `"next_offset":2`.
-
-### 2. Pengukuran latency (P1.1)
-
-Dari akar repositori, dengan API tetap berjalan:
-
+<!-- uji -->
 ```bash
-chmod +x scripts/measure_latency.sh
-BASE=http://localhost:8000 HTTPS_URL=https://unsri.ac.id/ N=10 scripts/measure_latency.sh > docs/p1_curl.csv
-python3 scripts/summarize_latency.py docs/p1_curl.csv > docs/p1_tabel_curl.md
+echo "DB_PASSWORD=$(openssl rand -hex 16)" > deploy/.env
+scripts/gen_keys.sh
+scripts/gen_certs.sh
 ```
 
-### 3. Klien Android (P1.1 profil jaringan dan P1.3)
+`gen_certs.sh` meminta kata sandi komputer untuk memasang CA lokal. File `deploy/.env`, `deploy/secrets/`, dan
+`deploy/certs/` tidak ikut di-commit.
 
-Ikuti `android/README.md`.
+### 3. Nyalakan
 
-## Menjalankan Praktik 2
-
-Kebutuhan tambahan: Docker dengan Compose v2, kind 0.31 atau lebih baru, dan kubectl. Dari akar repositori:
-
+<!-- uji -->
 ```bash
-cp deploy/.env.example deploy/.env       # lalu ganti DB_PASSWORD dengan nilai acak (huruf dan angka)
-docker compose -f deploy/docker-compose.yml up -d --build
-curl localhost:8000/health/ready
-docker compose -f deploy/docker-compose.yml down
-scripts/p2_kind.sh                       # deploy ke Kubernetes lokal
+docker compose -f deploy/docker-compose.yml up -d --build --wait db
+docker compose -f deploy/docker-compose.yml up -d
+sleep 10
+curl -s --cacert "$(mkcert -CAROOT)/rootCA.pem" https://localhost:8443/health/ready
 ```
 
-`scripts/p2_uji.sh` mengulang seluruh pengukuran dan menulis hasilnya ke `docs/p2/`. Lembar kerja: `docs/P2.md`.
-Hapus cluster dengan `kind delete cluster --name musiwatch`.
+Hasil yang benar: `{"status":"ready"}`.
 
-## Menjalankan Praktik 3
+### 4. Coba
 
-Skema database hanya dimuat saat volume kosong, jadi hapus volume Praktik 2 dulu (data lama ikut terhapus):
-
+<!-- uji -->
 ```bash
-docker compose -f deploy/docker-compose.yml down -v
-docker compose -f deploy/docker-compose.yml up -d --build
-scripts/test_sync.sh
-```
-
-Di aplikasi, buka **Pengukuran lapangan (P3)**, simpan data saat mode pesawat, lalu matikan mode pesawat.
-Uji otomatis: `python3 scripts/p3_uji_android.py docs/img`. Lembar kerja: `docs/P3.md`.
-
-## Menjalankan Praktik 4a
-
-Kebutuhan tambahan: mkcert dan openssl. Mulai praktik ini API hanya bisa diakses lewat `https://localhost:8443`.
-
-```bash
-scripts/gen_keys.sh && scripts/gen_certs.sh
-docker compose -f deploy/docker-compose.yml up -d --build
-scripts/apply_users.sh
 export TOKEN=$(scripts/login.sh petugas.ib musiwatch-lab-1)
 scripts/test_sync.sh
 ```
 
-Uji keamanan: `cd api && pip install -r requirements.txt -r requirements-dev.txt`, lalu
-`DATABASE_URL=postgresql://musiwatch:<DB_PASSWORD>@localhost:5432/musiwatch pytest -q`. Akun contoh ada di
-`api/db/002_users.sql`. Agar aplikasi memercayai sertifikat, pasang `rootCA.pem` dari `mkcert -CAROOT` di emulator lewat
-Settings > Security > Encryption & credentials > Install a certificate. Lembar kerja: `docs/P4a.md`.
+Hasil yang benar berurutan: `created`, `duplicate`, `updated`, `conflict`, `updated`. Token berlaku 15 menit.
+Akun contoh (khusus lab) ada di `api/db/002_users.sql`. Grafana: http://localhost:3000, dashboard **MusiWatch RED**.
 
-## Menjalankan Praktik 4b
+### 5. Uji otomatis
 
-Setelah langkah Praktik 4a, stack juga menyalakan Prometheus (http://localhost:9090) dan Grafana
-(http://localhost:3000, dashboard **MusiWatch RED**). `scripts/p4b_uji.sh` menjalankan eksperimen E1 sampai E3
-(sekitar 15 menit) dan menulis hasilnya ke `docs/p4b/`. Skrip ini menambah 300.000 baris data uji setiap kali
-dijalankan; mulai dari volume kosong agar hasilnya sebanding. Lembar kerja: `docs/P4b.md`.
+Butuh Python 3.12.
 
-## Catatan perubahan dari modul
+```bash
+cd api
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt -r requirements-dev.txt
+ruff check .
+export DATABASE_URL="postgresql://musiwatch:$(cut -d= -f2 ../deploy/.env)@localhost:5432/musiwatch"
+pytest -q
+```
 
-- `scripts/measure_latency.sh`: modul mengambil ETag dengan `curl -sI` (permintaan HEAD). FastAPI menjawab HEAD
-  dengan 405 tanpa header ETag, sehingga skrip berhenti diam-diam sebelum kondisi c dan d. Skrip ini mengambil
-  ETag lewat GET biasa.
-- `loadStations` di `HttpClients.kt`: durasi dihitung setelah body selesai dibaca, bukan sebelumnya.
-- Profil jaringan memakai `tc netem`, karena pengaturan jaringan emulator 37.x tidak memperlambat koneksi.
-- `scripts/summarize_latency.py` dan `android/.../MainActivity.kt` ditambahkan untuk mengolah hasil ukur dan
-  menyediakan layar uji.
+### 6. Aplikasi Android
+
+Buka folder `android/` di Android Studio dan jalankan di emulator API 36. Pasang `rootCA.pem` dari `mkcert -CAROOT` di
+emulator lewat Settings > Security > Encryption & credentials > Install a certificate. Rincian di `android/README.md`.
+
+### 7. Matikan
+
+```bash
+docker compose -f deploy/docker-compose.yml down       # tambahkan -v untuk menghapus data
+```
+
+## Bila ada masalah
+
+| Gejala | Penyebab dan solusi |
+| --- | --- |
+| `isi DB_PASSWORD di file .env` | Langkah 2 belum dijalankan |
+| `password authentication failed` | `deploy/.env` diganti setelah database dibuat. Jalankan `down -v`, lalu ulangi langkah 3 (data terhapus) |
+| Login gagal atau tabel `users` tidak ada | Database dibuat oleh versi lama. Jalankan `scripts/apply_users.sh` |
+| `mkcert: command not found` | Pasang mkcert (langkah 1) |
+
+## Kubernetes dan rollback
+
+Butuh kind 0.31 atau lebih baru dan kubectl. `scripts/rollback_demo.sh` membuat cluster, men-deploy versi baik lalu
+versi rusak, dan melakukan rollback. Hapus dengan `kind delete cluster --name musiwatch-rb`.
+
+## Dokumen
+
+| Praktik | Lembar kerja | Tag |
+| --- | --- | --- |
+| P1 API dan latency | `docs/P1.md` | `p1-final` |
+| P2 Kontainer dan Kubernetes | `docs/P2.md` | `p2-final` |
+| P3 Sinkronisasi offline | `docs/P3.md` | `p3-final` |
+| P4a Keamanan | `docs/P4a.md` | `p4a-final` |
+| P4b Observability dan uji beban | `docs/P4b.md` | `p4b-final` |
+| P5 CI/CD | `docs/P5.md` | `p5-final` |
+
+README ini berlaku untuk versi terbaru. Untuk mengulang satu praktik, buka tag-nya dan ikuti README pada tag itu.
+Riwayat versi ada di `CHANGELOG.md`, dan cara merilis ada di `docs/RELEASING.md`.

@@ -1,0 +1,84 @@
+# Bukti P5: latihan rollback di kind, README dijalankan dari nol, serta Grype dan SBOM untuk image main di GHCR.
+# Hasil didorong ke branch hasil-p5.
+name: p5-bukti
+on:
+  push: { branches: [uji-p5] }
+  workflow_dispatch:
+permissions: {}
+concurrency: { group: p5-bukti, cancel-in-progress: true }
+jobs:
+  bukti:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions: { contents: write, packages: read }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - name: README dari nol (salinan bersih, tanpa .env dan kunci)
+        run: |
+          mkdir -p docs/p5 log; set -o pipefail
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q mkcert libnss3-tools >/dev/null
+          git clone -q . /tmp/bersih && cd /tmp/bersih
+          # ambil perintah persis dari blok bertanda di README
+          python3 - <<'P' > /tmp/readme.sh
+          import re
+          print("set -euo pipefail\nset -x")
+          print("\n".join(re.findall(r"<!-- uji -->\n```bash\n(.*?)```", open("README.md").read(), re.S)))
+          P
+          bash /tmp/readme.sh 2>&1 | grep -vE '^ (Container|Network|Volume|Image)|^#[0-9]+ ' | tee "$GITHUB_WORKSPACE/docs/p5/readme_dari_nol.txt"
+          docker compose -f deploy/docker-compose.yml down -v >/dev/null 2>&1
+      - name: Latihan rollback
+        run: |
+          set -o pipefail
+          scripts/rollback_demo.sh 2>&1 | grep -vE '^#[0-9]+ ' | tee docs/p5/rollback.txt
+      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with: { registry: ghcr.io, username: '${{ github.actor }}', password: '${{ secrets.GITHUB_TOKEN }}' }
+      - name: SBOM dan provenance image main
+        run: |
+          SHA=$(git rev-parse origin/main); IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/musiwatch-api:$SHA
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+          for _ in $(seq 60); do docker buildx imagetools inspect "$IMAGE" >/dev/null 2>&1 && break; sleep 15; done
+          docker buildx imagetools inspect "$IMAGE" | tee docs/p5/image.txt
+          docker buildx imagetools inspect "$IMAGE" --format '{{ json .SBOM }}' > /tmp/sbom.json
+          docker buildx imagetools inspect "$IMAGE" --format '{{ json .Provenance }}' > /tmp/prov.json
+          python3 - "$IMAGE" <<'P' | tee docs/p5/sbom.txt
+          import collections, json, sys
+          s = json.load(open("/tmp/sbom.json")); s = s.get("SPDX") or next(iter(s.values()))["SPDX"]
+          p = [x for x in s["packages"] if x.get("externalRefs")]
+          purl = lambda x: next((r["referenceLocator"] for r in x["externalRefs"] if r["referenceType"] == "purl"), "")
+          print("image :", sys.argv[1]); print("format:", s["spdxVersion"], "dibuat oleh", s["creationInfo"]["creators"])
+          print("jumlah paket:", len(p)); print("per jenis:", dict(collections.Counter(purl(x).split(":")[1].split("/")[0] for x in p if purl(x))))
+          for n in ("fastapi", "pyjwt", "psycopg"):
+              for x in p:
+                  if x["name"].lower() == n: print(f"- {x['name']} {x.get('versionInfo')}  lisensi {x.get('licenseDeclared')}  {purl(x)}"); break
+          v = json.load(open("/tmp/prov.json")); print("provenance:", ", ".join(v.keys()) if isinstance(v, dict) else "tidak ada")
+          P
+          docker pull -q "$IMAGE"
+      - name: Grype pada image yang sama
+        id: grype
+        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
+        with: { image: '${{ env.IMAGE }}', severity-cutoff: critical, only-fixed: true, fail-build: false, output-format: json, output-file: /tmp/grype.json }
+      - name: Ringkas temuan Grype
+        run: |
+          python3 - <<'P' | tee docs/p5/grype.txt
+          import collections, json, os
+          g = json.load(open("/tmp/grype.json")); m = g["matches"]
+          print("image:", os.environ["IMAGE"]); d = g["descriptor"]; print("grype", d["version"])
+          print("aturan: gagal bila ada temuan Critical yang sudah punya perbaikan (only-fixed: true)")
+          c = collections.Counter(x["vulnerability"]["severity"] for x in m)
+          print("temuan yang sudah punya perbaikan:", len(m), dict(c)); print("critical:", c.get("Critical", 0), "->", "GAGAL" if c.get("Critical") else "LULUS")
+          print(f"{'PAKET':28}{'TERPASANG':22}{'DIPERBAIKI DI':22}{'JENIS':8}{'TINGKAT':10}KERENTANAN")
+          o = ["Critical", "High", "Medium", "Low", "Negligible", "Unknown"]
+          for x in sorted(m, key=lambda x: o.index(x["vulnerability"]["severity"])):
+              a, v = x["artifact"], x["vulnerability"]
+              print(f"{a['name']:28}{a['version']:22}{','.join(v['fix']['versions']):22}{a['type']:8}{v['severity']:10}{v['id']}")
+          P
+      - name: Simpan hasil ke branch hasil-p5
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          date > log/selesai.txt
+          git checkout --orphan hasil-p5 && git reset -q
+          git add -f log docs/p5
+          git commit -qm "Hasil bukti P5 dari run ${{ github.run_id }}" && git push -f origin hasil-p5
