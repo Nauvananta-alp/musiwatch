@@ -1,0 +1,9 @@
+# e1: satu query per hari, tanpa indeks
+throughput : 2.90 req/s (784 permintaan)
+p50/p95/p99: 5359.0 ms / 6065.8 ms / 6384.6 ms
+error rate : 0.00 %
+threshold  : GAGAL
+time="2026-12-22T05:35:56Z" level=error msg="thresholds on metrics 'http_req_duration' have been crossed"
+(k6 keluar dengan kode 99: threshold tidak terpenuhi)
+CPU deploy-db-1: median 394%, maks 397%  (54 sampel)
+CPU deploy-api-1: median 3%, maks 3%  (54 sampel)

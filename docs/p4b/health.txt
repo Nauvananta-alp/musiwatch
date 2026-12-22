@@ -1,0 +1,16 @@
+# database hidup
+live: {"status":"alive"} (HTTP 200, 0.005858 s)
+ready: {"status":"ready"} (HTTP 200, 0.005206 s)
+# database dihentikan
+live: {"status":"alive"} (HTTP 200, 0.005416 s)
+ready: {"status":"not-ready"} (HTTP 503, 0.005668 s)
+# database dinyalakan lagi: siap setelah 2 detik
+live: {"status":"alive"} (HTTP 200, 0.004611 s)
+ready: {"status":"ready"} (HTTP 200, 0.005041 s)
+
+NAME                  IMAGE                     COMMAND                  SERVICE      CREATED          STATUS                            PORTS
+deploy-api-1          musiwatch/api:0.5.0       "sh -c 'uvicorn app.…"   api          5 minutes ago    Up 5 minutes                      8000/tcp
+deploy-caddy-1        caddy:2.8-alpine          "caddy run --config …"   caddy        14 minutes ago   Up 14 minutes                     80/tcp, 443/tcp, 2019/tcp, 443/udp, 0.0.0.0:8443->8443/tcp, [::]:8443->8443/tcp
+deploy-db-1           postgres:16-alpine        "docker-entrypoint.s…"   db           14 minutes ago   Up 2 seconds (health: starting)   127.0.0.1:5432->5432/tcp
+deploy-grafana-1      grafana/grafana:11.2.0    "/run.sh"                grafana      14 minutes ago   Up 14 minutes                     127.0.0.1:3000->3000/tcp
+deploy-prometheus-1   prom/prometheus:v2.54.1   "/bin/prometheus --c…"   prometheus   14 minutes ago   Up 14 minutes                     127.0.0.1:9090->9090/tcp

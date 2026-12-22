@@ -1,0 +1,44 @@
+# sebelum indeks
+                                                                                                              QUERY PLAN                                                                                                               
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=9629.24..9629.25 rows=1 width=72) (actual time=18.244..22.966 rows=1 loops=1)
+   ->  Gather  (cost=9629.01..9629.22 rows=2 width=72) (actual time=18.154..22.955 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         ->  Partial Aggregate  (cost=8629.01..8629.02 rows=1 width=72) (actual time=15.056..15.057 rows=1 loops=3)
+               ->  Parallel Seq Scan on measurements  (cost=0.00..8629.00 rows=1 width=12) (actual time=9.237..15.049 rows=1 loops=3)
+                     Filter: ((station_id = 'S-001'::text) AND (measured_at >= (date_trunc('day'::text, now()) - '3 days'::interval)) AND (measured_at < ((date_trunc('day'::text, now()) - '3 days'::interval) + '1 day'::interval)))
+                     Rows Removed by Filter: 99999
+ Planning Time: 0.863 ms
+ Execution Time: 23.072 ms
+(10 rows)
+
+
+# sesudah indeks
+                                                                                                          QUERY PLAN                                                                                                           
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=16.53..16.54 rows=1 width=72) (actual time=0.051..0.052 rows=1 loops=1)
+   ->  Index Scan using idx_meas_station_time on measurements  (cost=0.44..16.51 rows=3 width=12) (actual time=0.035..0.043 rows=3 loops=1)
+         Index Cond: ((station_id = 'S-001'::text) AND (measured_at >= (date_trunc('day'::text, now()) - '3 days'::interval)) AND (measured_at < ((date_trunc('day'::text, now()) - '3 days'::interval) + '1 day'::interval)))
+ Planning Time: 1.119 ms
+ Execution Time: 0.120 ms
+(5 rows)
+
+
+# satu query GROUP BY untuk 30 hari
+                                                                                                     QUERY PLAN                                                                                                      
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=312.77..316.13 rows=84 width=76) (actual time=0.430..0.454 rows=29 loops=1)
+   Group Key: (((date_trunc('day'::text, now()))::date - (date_trunc('day'::text, measured_at))::date))
+   ->  Sort  (cost=312.77..312.98 rows=84 width=16) (actual time=0.420..0.423 rows=84 loops=1)
+         Sort Key: (((date_trunc('day'::text, now()))::date - (date_trunc('day'::text, measured_at))::date))
+         Sort Method: quicksort  Memory: 28kB
+         ->  Bitmap Heap Scan on measurements  (cost=5.51..310.09 rows=84 width=16) (actual time=0.042..0.377 rows=84 loops=1)
+               Recheck Cond: ((station_id = 'S-001'::text) AND (measured_at >= (date_trunc('day'::text, now()) - '29 days'::interval)) AND (measured_at < (date_trunc('day'::text, now()) + '1 day'::interval)))
+               Heap Blocks: exact=84
+               ->  Bitmap Index Scan on idx_meas_station_time  (cost=0.00..5.49 rows=84 width=0) (actual time=0.028..0.028 rows=84 loops=1)
+                     Index Cond: ((station_id = 'S-001'::text) AND (measured_at >= (date_trunc('day'::text, now()) - '29 days'::interval)) AND (measured_at < (date_trunc('day'::text, now()) + '1 day'::interval)))
+ Planning Time: 1.168 ms
+ Execution Time: 0.547 ms
+(12 rows)
+

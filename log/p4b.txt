@@ -1,0 +1,162 @@
+....+......+....+...+...+.....+.+...+...+.........+......+..+...+...+......+...+.......+.........+.....+......+......+.......+..+....+.................+++++++++++++++++++++++++++++++++++++++*..+..+...+............+....+...+...............+...+........+++++++++++++++++++++++++++++++++++++++*..+...+...+....+...+.....+..........+......+.....+.......+...+......+...+..+.+.........+...+......+..+.......+...+.........+........+.+..+............+...+....+.....+.+...+.....+............+.......++++++
+......+..+...+...+.........+...+...+....+..................+++++++++++++++++++++++++++++++++++++++*.............+.....+...+......+++++++++++++++++++++++++++++++++++++++*............+..+.............+...........+......+.+..+..........+..+...+...+....+.........+......+..............+...................+.....+......+.+.....+.+.....+...+....+.....+.+..+...............+..........+...+...........................+..+.+......+......+..+......+.+.....+...............+..........+...+..+.........+....+.....+...+...+......+.........+.+.........+......+...+........+...+.+.....+....+.........+...+............+......+..............+...+.................................+.....................+.............+...+.....+.......+......+..+....+......+........+.+.........+.....+......+....+..+...+......................+........+......+...+..........+..+......+...............+...+.+...+...+...+.....+........................+...+....+...+......+..+.......+........+....+.........+..+.............+.....+.+...+...+...+.....+......+......+.......+...+.....+...+.+.........+............+.....+....+.....+...+......+...............+.+.....+...+.+.....+......+.+.....+.......+..+...+...+...+....+..+.+........++++++
+writing RSA key
+OK: deploy/secrets diabaikan Git
+Created a new local CA 💥
+The local CA is now installed in the system trust store! ⚡️
+ERROR: no Firefox and/or Chrome/Chromium security databases found
+The local CA is already installed in Java's trust store! 👍
+
+Note: the local CA is not installed in the Firefox and/or Chrome/Chromium trust store.
+Run "mkcert -install" for certificates to be trusted automatically ⚠️
+
+Created a new certificate valid for the following names 📜
+ - "api.musiwatch.test"
+ - "localhost"
+ - "127.0.0.1"
+ - "10.0.2.2"
+
+The certificate is at "deploy/certs/api.pem" and the key at "deploy/certs/api-key.pem" ✅
+
+It will expire on 22 March 2029 🗓
+
+Root CA untuk dipasang di emulator: /home/runner/.local/share/mkcert/rootCA.pem
+Emulator: Settings > Security > Encryption & credentials > Install a certificate > CA certificate
+NOTICE:  extension "pgcrypto" already exists, skipping
+NOTICE:  relation "users" already exists, skipping
+## data uji
+INSERT 0 300000
+DROP INDEX
+ANALYZE
+ count  
+--------
+ 300000
+(1 row)
+
+## log dan request ID
+$ curl -D - .../v1/stations/S-001/summary?days=30   (header respons)
+HTTP/2 200 
+x-request-id: 058e2dc9-b47a-451b-9908-7d5819617bc8
+$ curl -D - .../v1/stations/S-003/summary?days=30   (header respons)
+HTTP/2 200 
+x-request-id: 958fd504-0843-44a3-9ca2-65c5bd5c9560
+$ curl -D - .../v1/stations/S-005/summary?days=30   (header respons)
+HTTP/2 200 
+x-request-id: e0020764-6adc-42b4-a71b-468b7b821870
+
+$ docker compose logs api   (3 baris terakhir untuk /summary)
+{"rid": "058e2dc9-b47a-451b-9908-7d5819617bc8", "method": "GET", "path": "/v1/stations/S-001/summary", "status": 200, "duration_ms": 555.2}
+{"rid": "958fd504-0843-44a3-9ca2-65c5bd5c9560", "method": "GET", "path": "/v1/stations/S-003/summary", "status": 200, "duration_ms": 548.6}
+{"rid": "e0020764-6adc-42b4-a71b-468b7b821870", "method": "GET", "path": "/v1/stations/S-005/summary", "status": 200, "duration_ms": 551.7}
+
+$ curl https://localhost:8443/metrics   (dari luar)
+HTTP 404
+
+$ target Prometheus
+api http://api:8000/metrics up
+Unable to find image 'grafana/k6:latest' locally
+latest: Pulling from grafana/k6
+4f4fb700ef54: Pulling fs layer
+b46f6d67c0bc: Pulling fs layer
+2fdc73d4d0db: Pulling fs layer
+4f4fb700ef54: Already exists
+4f4fb700ef54: Pull complete
+b46f6d67c0bc: Download complete
+ca3bf2ad0d23: Download complete
+44136fa355b3: Already exists
+b46f6d67c0bc: Pull complete
+2fdc73d4d0db: Download complete
+2fdc73d4d0db: Pull complete
+Digest: sha256:3d8e5c7f1d53ec59408c2ffbd9943602a0985ffcbd4a2430ec00f3ffca89796e
+Status: Downloaded newer image for grafana/k6:latest
+k6 v2.4.0 (commit/dd9395906d, go1.27.3, linux/amd64)
+# sebelum indeks
+                                                                                                              QUERY PLAN                                                                                                               
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=9629.24..9629.25 rows=1 width=72) (actual time=18.244..22.966 rows=1 loops=1)
+   ->  Gather  (cost=9629.01..9629.22 rows=2 width=72) (actual time=18.154..22.955 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         ->  Partial Aggregate  (cost=8629.01..8629.02 rows=1 width=72) (actual time=15.056..15.057 rows=1 loops=3)
+               ->  Parallel Seq Scan on measurements  (cost=0.00..8629.00 rows=1 width=12) (actual time=9.237..15.049 rows=1 loops=3)
+                     Filter: ((station_id = 'S-001'::text) AND (measured_at >= (date_trunc('day'::text, now()) - '3 days'::interval)) AND (measured_at < ((date_trunc('day'::text, now()) - '3 days'::interval) + '1 day'::interval)))
+                     Rows Removed by Filter: 99999
+ Planning Time: 0.863 ms
+ Execution Time: 23.072 ms
+(10 rows)
+
+## e1: satu query per hari, tanpa indeks
+# e1: satu query per hari, tanpa indeks
+throughput : 2.90 req/s (784 permintaan)
+p50/p95/p99: 5359.0 ms / 6065.8 ms / 6384.6 ms
+error rate : 0.00 %
+threshold  : GAGAL
+time="2026-12-22T05:35:56Z" level=error msg="thresholds on metrics 'http_req_duration' have been crossed"
+(k6 keluar dengan kode 99: threshold tidak terpenuhi)
+CPU deploy-db-1: median 394%, maks 397%  (54 sampel)
+CPU deploy-api-1: median 3%, maks 3%  (54 sampel)
+CREATE INDEX
+ANALYZE
+
+# sesudah indeks
+                                                                                                          QUERY PLAN                                                                                                           
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=16.53..16.54 rows=1 width=72) (actual time=0.051..0.052 rows=1 loops=1)
+   ->  Index Scan using idx_meas_station_time on measurements  (cost=0.44..16.51 rows=3 width=12) (actual time=0.035..0.043 rows=3 loops=1)
+         Index Cond: ((station_id = 'S-001'::text) AND (measured_at >= (date_trunc('day'::text, now()) - '3 days'::interval)) AND (measured_at < ((date_trunc('day'::text, now()) - '3 days'::interval) + '1 day'::interval)))
+ Planning Time: 1.119 ms
+ Execution Time: 0.120 ms
+(5 rows)
+
+## e2: satu query per hari, dengan indeks
+# e2: satu query per hari, dengan indeks
+throughput : 16.47 req/s (4462 permintaan)
+p50/p95/p99: 13.2 ms / 18.3 ms / 21.4 ms
+error rate : 0.00 %
+threshold  : LULUS
+CPU deploy-db-1: median 13%, maks 14%  (54 sampel)
+CPU deploy-api-1: median 10%, maks 11%  (54 sampel)
+
+# satu query GROUP BY untuk 30 hari
+                                                                                                     QUERY PLAN                                                                                                      
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=312.77..316.13 rows=84 width=76) (actual time=0.430..0.454 rows=29 loops=1)
+   Group Key: (((date_trunc('day'::text, now()))::date - (date_trunc('day'::text, measured_at))::date))
+   ->  Sort  (cost=312.77..312.98 rows=84 width=16) (actual time=0.420..0.423 rows=84 loops=1)
+         Sort Key: (((date_trunc('day'::text, now()))::date - (date_trunc('day'::text, measured_at))::date))
+         Sort Method: quicksort  Memory: 28kB
+         ->  Bitmap Heap Scan on measurements  (cost=5.51..310.09 rows=84 width=16) (actual time=0.042..0.377 rows=84 loops=1)
+               Recheck Cond: ((station_id = 'S-001'::text) AND (measured_at >= (date_trunc('day'::text, now()) - '29 days'::interval)) AND (measured_at < (date_trunc('day'::text, now()) + '1 day'::interval)))
+               Heap Blocks: exact=84
+               ->  Bitmap Index Scan on idx_meas_station_time  (cost=0.00..5.49 rows=84 width=0) (actual time=0.028..0.028 rows=84 loops=1)
+                     Index Cond: ((station_id = 'S-001'::text) AND (measured_at >= (date_trunc('day'::text, now()) - '29 days'::interval)) AND (measured_at < (date_trunc('day'::text, now()) + '1 day'::interval)))
+ Planning Time: 1.168 ms
+ Execution Time: 0.547 ms
+(12 rows)
+
+## e3: satu query GROUP BY, dengan indeks
+# e3: satu query GROUP BY, dengan indeks
+throughput : 16.64 req/s (4501 permintaan)
+p50/p95/p99: 5.0 ms / 6.6 ms / 8.1 ms
+error rate : 0.00 %
+threshold  : LULUS
+CPU deploy-db-1: median 1%, maks 4%  (54 sampel)
+CPU deploy-api-1: median 4%, maks 4%  (54 sampel)
+## dashboard
+## health saat database dihentikan
+# database hidup
+live: {"status":"alive"} (HTTP 200, 0.005858 s)
+ready: {"status":"ready"} (HTTP 200, 0.005206 s)
+# database dihentikan
+live: {"status":"alive"} (HTTP 200, 0.005416 s)
+ready: {"status":"not-ready"} (HTTP 503, 0.005668 s)
+# database dinyalakan lagi: siap setelah 2 detik
+live: {"status":"alive"} (HTTP 200, 0.004611 s)
+ready: {"status":"ready"} (HTTP 200, 0.005041 s)
+
+NAME                  IMAGE                     COMMAND                  SERVICE      CREATED          STATUS                            PORTS
+deploy-api-1          musiwatch/api:0.5.0       "sh -c 'uvicorn app.…"   api          5 minutes ago    Up 5 minutes                      8000/tcp
+deploy-caddy-1        caddy:2.8-alpine          "caddy run --config …"   caddy        14 minutes ago   Up 14 minutes                     80/tcp, 443/tcp, 2019/tcp, 443/udp, 0.0.0.0:8443->8443/tcp, [::]:8443->8443/tcp
+deploy-db-1           postgres:16-alpine        "docker-entrypoint.s…"   db           14 minutes ago   Up 2 seconds (health: starting)   127.0.0.1:5432->5432/tcp
+deploy-grafana-1      grafana/grafana:11.2.0    "/run.sh"                grafana      14 minutes ago   Up 14 minutes                     127.0.0.1:3000->3000/tcp
+deploy-prometheus-1   prom/prometheus:v2.54.1   "/bin/prometheus --c…"   prometheus   14 minutes ago   Up 14 minutes                     127.0.0.1:9090->9090/tcp

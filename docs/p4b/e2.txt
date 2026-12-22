@@ -1,0 +1,7 @@
+# e2: satu query per hari, dengan indeks
+throughput : 16.47 req/s (4462 permintaan)
+p50/p95/p99: 13.2 ms / 18.3 ms / 21.4 ms
+error rate : 0.00 %
+threshold  : LULUS
+CPU deploy-db-1: median 13%, maks 14%  (54 sampel)
+CPU deploy-api-1: median 10%, maks 11%  (54 sampel)
