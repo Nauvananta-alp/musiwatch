@@ -1,0 +1,68 @@
+# Bukti P3: uji protokol dengan curl, readiness, dan checkpoint mode pesawat di emulator API 36.
+# Hasil didorong ke branch hasil-p3.
+name: p3-sync
+on:
+  push: { branches: [uji-p3] }
+  workflow_dispatch:
+permissions: {}
+concurrency: { group: p3-sync, cancel-in-progress: true }
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: API dan uji protokol
+        run: |
+          mkdir -p log docs/img docs/p3; set -o pipefail
+          PW=$(openssl rand -hex 16); echo "::add-mask::$PW"; echo "DB_PASSWORD=$PW" > deploy/.env
+          DC="docker compose -f deploy/docker-compose.yml"
+          $DC up -d --build --quiet-pull > log/compose.txt 2>&1 || { cat log/compose.txt; exit 1; }
+          for _ in $(seq 60); do curl -fsS localhost:8000/health/ready >/dev/null 2>&1 && break; sleep 1; done
+          { echo '$ scripts/test_sync.sh'; scripts/test_sync.sh; } 2>&1 | tee docs/p3/test_sync.txt
+          {
+            echo '# database hidup'; curl -s -w ' (HTTP %{http_code})\n' localhost:8000/health/ready
+            $DC stop db >/dev/null 2>&1; echo '# database dihentikan'
+            curl -s -w ' (HTTP %{http_code})\n' localhost:8000/health/ready; curl -s -w ' (HTTP %{http_code})\n' localhost:8000/health/live
+            $DC start db >/dev/null 2>&1; sleep 15; echo '# database dinyalakan lagi'; curl -s -w ' (HTTP %{http_code})\n' localhost:8000/health/ready
+          } 2>&1 | tee docs/p3/readiness.txt
+      - name: Build aplikasi
+        run: |
+          set -o pipefail; export JAVA_HOME=$JAVA_HOME_17_X64
+          cd android && ./gradlew --no-daemon assembleDebug 2>&1 | tee ../log/build.txt
+      - name: Nyalakan emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          SDK=$ANDROID_HOME; export PATH=$SDK/cmdline-tools/latest/bin:$SDK/emulator:$SDK/platform-tools:$PATH
+          export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p "$ANDROID_AVD_HOME"   # samakan lokasi AVD untuk avdmanager dan emulator
+          IMG="system-images;android-36;google_apis;x86_64"
+          { yes | sdkmanager --licenses >/dev/null || true; sdkmanager emulator platform-tools "$IMG"; } > log/sdk.txt 2>&1
+          echo no | avdmanager create avd -n p3 -k "$IMG" -d pixel_6 >> log/sdk.txt 2>&1
+          nohup emulator -avd p3 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > log/emulator.txt 2>&1 &
+          EMU=$!
+          sleep 20
+          if ! kill -0 $EMU 2>/dev/null; then echo "Emulator berhenti:"; cat log/emulator.txt; tail -20 log/sdk.txt; exit 1; fi
+          timeout 180 adb wait-for-device || { tail -40 log/emulator.txt; exit 1; }
+          timeout 600 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done' || { tail -40 log/emulator.txt; exit 1; }
+          sleep 40
+          sleep 10
+          adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+          { emulator -version | head -1; adb shell getprop ro.build.version.release; adb shell getprop ro.build.version.sdk; java -version; python3 --version; lsb_release -ds; adb shell dumpsys connectivity | grep -m3 -i "Active default\|CELLULAR"; } > log/lingkungan.txt 2>&1 || true
+      - name: Checkpoint mode pesawat dan konflik
+        run: |
+          export PATH=$ANDROID_HOME/platform-tools:$PATH; set -o pipefail
+          python3 -u scripts/p3_uji_android.py docs/img 2>&1 | tee docs/p3/mode_pesawat.txt
+      - name: Simpan hasil ke branch hasil-p3
+        if: always()
+        run: |
+          timeout 20 $ANDROID_HOME/platform-tools/adb logcat -d -t 1500 -s WM-WorkerWrapper WM-SystemJobScheduler AndroidRuntime > log/logcat.txt 2>/dev/null || true
+          docker compose -f deploy/docker-compose.yml logs --no-log-prefix api 2>/dev/null | grep -v health > log/api.txt || true
+          grep "Worker result" log/logcat.txt > docs/p3/logcat_worker.txt || true
+          PW=$(cut -d= -f2 deploy/.env); grep -rlI "$PW" docs log | xargs -r sed -i "s/$PW/***/g"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan hasil-p3 && git reset -q
+          git add -f log docs/p3 docs/img
+          git commit -qm "Hasil uji P3 dari run ${{ github.run_id }}" && git push -f origin hasil-p3

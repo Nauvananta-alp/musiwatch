@@ -5,6 +5,7 @@
 // Dispatchers.IO lewat fungsi di net/HttpClients.kt, bukan di main thread.
 package id.unsri.musiwatch
 
+import android.content.Intent
 import android.graphics.Typeface
 import android.os.Bundle
 import android.text.InputType
@@ -22,6 +23,7 @@ import id.unsri.musiwatch.net.BASE_URL
 import id.unsri.musiwatch.net.buildClient
 import id.unsri.musiwatch.net.loadStations
 import id.unsri.musiwatch.net.runFlakyTest
+import id.unsri.musiwatch.sync.schedulePeriodicSync
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -32,6 +34,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        schedulePeriodicSync(this)   // P3: sinkronisasi berkala 15 menit
 
         val profil = EditText(this).apply {
             hint = "Profil jaringan (full / hsdpa / edge)"
@@ -47,7 +50,8 @@ class MainActivity : ComponentActivity() {
             setTextIsSelectable(true)
             text = "Server: $BASE_URL\n"
         }
-        buttons = listOf(btnStations, btnNoRetry, btnRetry)
+        val btnPengukuran = Button(this).apply { text = "Pengukuran lapangan (P3)" }
+        buttons = listOf(btnPengukuran, btnStations, btnNoRetry, btnRetry)
 
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -64,6 +68,7 @@ class MainActivity : ComponentActivity() {
         }
         setContentView(root)
 
+        btnPengukuran.setOnClickListener { startActivity(Intent(this, PengukuranActivity::class.java)) }
         btnStations.setOnClickListener { muatStasiun(profil.text.toString().ifBlank { "?" }) }
         btnNoRetry.setOnClickListener { ujiFlaky(withRetry = false) }
         btnRetry.setOnClickListener { ujiFlaky(withRetry = true) }
