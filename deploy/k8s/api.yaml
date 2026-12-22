@@ -33,4 +33,4 @@ kind: Service
 metadata: { name: musiwatch-api }
 spec:
   selector: { app: musiwatch-api }
-  ports: [{ port: 80, targetPort: 8000 }]
+  ports: [{ port: 80, targetPort: 8001 }]   # sengaja salah untuk latihan P5
