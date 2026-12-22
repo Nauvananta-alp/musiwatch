@@ -11,8 +11,7 @@ import time
 import xml.etree.ElementTree as ET
 
 PKG = "id.unsri.musiwatch"
-# nama profil: (delay, speed) untuk konsol emulator
-PROFIL = {"full": ("none", "full"), "hsdpa": ("umts", "hsdpa"), "edge": ("edge", "edge")}
+PROFIL = ("full", "hsdpa", "edge")   # parameter ada di scripts/profil_jaringan.sh
 
 
 def adb(*a, biner=False):
@@ -47,8 +46,10 @@ def tekan(label):
 
 
 def uji(profil, tombol, penanda, gambar):
-    delay, speed = PROFIL[profil]
-    print(adb("emu", "network", "delay", delay).strip(), adb("emu", "network", "speed", speed).strip())
+    subprocess.run(["sudo", "scripts/profil_jaringan.sh", profil], check=True)
+    cek = subprocess.run(["curl", "-s", "-o", "/dev/null", "-w", "conn %{time_connect} s, total %{time_total} s",
+                          "http://127.0.0.1:8000/v1/stations?limit=50"], capture_output=True, text=True).stdout
+    print(f"[cek jaringan {profil}] {cek}", flush=True)
     adb("shell", "am", "force-stop", PKG)
     adb("shell", "am", "start", "-W", "-n", f"{PKG}/.MainActivity", "--es", "profil", profil)
     time.sleep(3)
@@ -68,6 +69,8 @@ def uji(profil, tombol, penanda, gambar):
 
 def main(dir_gambar, berkas):
     hasil = []
+    # pemanasan, tidak dicatat: panggilan pertama setelah emulator menyala dipengaruhi pemuatan kelas aplikasi
+    uji("full", "Muat 50 stasiun", "-> median", "/tmp/pemanasan.png")
     for p in PROFIL:
         hasil.append(uji(p, "Muat 50 stasiun", "-> median", f"{dir_gambar}/p1_{p}.png"))
     hasil.append(uji("full", "TANPA retry", "Ringkasan TANPA", f"{dir_gambar}/p1_flaky_tanpa_retry.png"))

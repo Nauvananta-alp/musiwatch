@@ -48,7 +48,9 @@ jobs:
       - name: Uji lewat tombol aplikasi
         run: |
           export PATH=$ANDROID_HOME/platform-tools:$PATH
-          python3 scripts/uji_android.py docs/img docs/p1_android.txt 2>&1 | tee log/uji.txt
+          sudo modprobe sch_netem || { sudo apt-get update -q; sudo apt-get install -y -q "linux-modules-extra-$(uname -r)"; sudo modprobe sch_netem; }
+          set -o pipefail
+          python3 -u scripts/uji_android.py docs/img docs/p1_android.txt 2>&1 | tee log/uji.txt
       - name: Simpan hasil ke branch hasil-uji
         if: always()
         run: |
