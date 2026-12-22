@@ -12,7 +12,10 @@ dipakai untuk seluruh praktik; setiap praktik dikumpulkan sebagai tag Git (`p1-f
 | `android/` | Klien Android: timeout, retry berbatas dengan backoff dan jitter, layar uji |
 | `scripts/measure_latency.sh` | Pengukuran latency dengan curl, keluaran CSV |
 | `scripts/summarize_latency.py` | Menghitung median dan maksimum dari CSV menjadi tabel Markdown |
-| `docs/P1.md` | Lembar kerja Praktik 1 |
+| `scripts/profil_jaringan.sh` | Membatasi jaringan ke API setara full, hsdpa, atau edge (`tc netem`) |
+| `scripts/uji_android.py` | Menekan tombol aplikasi lewat adb, menyimpan hasil dan tangkapan layar |
+| `.github/workflows/p1-android.yml` | Build aplikasi dan uji di emulator API 36 |
+| `docs/P1.md` | Lembar kerja Praktik 1; data mentah di `docs/p1_curl.csv` dan `docs/p1_android.txt` |
 
 ## Menjalankan Praktik 1 dari nol
 
@@ -36,7 +39,7 @@ Dari akar repositori, dengan API tetap berjalan:
 
 ```bash
 chmod +x scripts/measure_latency.sh
-BASE=http://localhost:8000 HTTPS_URL=https://<endpoint-dosen> N=10 scripts/measure_latency.sh > docs/p1_curl.csv
+BASE=http://localhost:8000 HTTPS_URL=https://unsri.ac.id/ N=10 scripts/measure_latency.sh > docs/p1_curl.csv
 python3 scripts/summarize_latency.py docs/p1_curl.csv > docs/p1_tabel_curl.md
 ```
 
@@ -49,5 +52,7 @@ Ikuti `android/README.md`.
 - `scripts/measure_latency.sh`: modul mengambil ETag dengan `curl -sI` (permintaan HEAD). FastAPI menjawab HEAD
   dengan 405 tanpa header ETag, sehingga skrip berhenti diam-diam sebelum kondisi c dan d. Skrip ini mengambil
   ETag lewat GET biasa.
+- `loadStations` di `HttpClients.kt`: durasi dihitung setelah body selesai dibaca, bukan sebelumnya.
+- Profil jaringan memakai `tc netem`, karena pengaturan jaringan emulator 37.x tidak memperlambat koneksi.
 - `scripts/summarize_latency.py` dan `android/.../MainActivity.kt` ditambahkan untuk mengolah hasil ukur dan
   menyediakan layar uji.
