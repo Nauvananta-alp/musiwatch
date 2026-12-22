@@ -1,0 +1,73 @@
+$ docker compose -f deploy/docker-compose.yml up -d --build
+ Container deploy-api-1 Creating 
+ Container deploy-api-1 Created 
+ Container deploy-db-1 Starting 
+ Container deploy-db-1 Started 
+ Container deploy-db-1 Waiting 
+ Container deploy-db-1 Healthy 
+ Container deploy-api-1 Starting 
+ Container deploy-api-1 Started 
+
+$ docker compose -f deploy/docker-compose.yml ps
+NAME           IMAGE                 COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+deploy-api-1   musiwatch/api:0.2.0   "sh -c 'uvicorn app.…"   api       7 seconds ago   Up 1 second              0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+deploy-db-1    postgres:16-alpine    "docker-entrypoint.s…"   db        7 seconds ago   Up 7 seconds (healthy)   5432/tcp
+
+$ curl -s localhost:8000/health/live
+{"status":"alive"}
+$ curl -s localhost:8000/health/ready
+{"status":"ready","db_configured":true}
+# uji volume: tulis satu baris, hapus kontainer, nyalakan lagi, baca kembali
+$ docker compose -f deploy/docker-compose.yml exec -T db psql -U musiwatch -d musiwatch -c CREATE TABLE uji_volume (catatan text)
+CREATE TABLE
+
+$ docker compose -f deploy/docker-compose.yml exec -T db psql -U musiwatch -d musiwatch -c INSERT INTO uji_volume VALUES ('ditulis sebelum down')
+INSERT 0 1
+
+$ docker compose -f deploy/docker-compose.yml down
+ Container deploy-api-1 Stopping 
+ Container deploy-api-1 Stopped 
+ Container deploy-api-1 Removing 
+ Container deploy-api-1 Removed 
+ Container deploy-db-1 Stopping 
+ Container deploy-db-1 Stopped 
+ Container deploy-db-1 Removing 
+ Container deploy-db-1 Removed 
+ Network deploy_default Removing 
+ Network deploy_default Removed 
+
+$ docker compose -f deploy/docker-compose.yml up -d
+ Network deploy_default Creating 
+ Network deploy_default Created 
+ Container deploy-db-1 Creating 
+ Container deploy-db-1 Created 
+ Container deploy-api-1 Creating 
+ Container deploy-api-1 Created 
+ Container deploy-db-1 Starting 
+ Container deploy-db-1 Started 
+ Container deploy-db-1 Waiting 
+ Container deploy-db-1 Healthy 
+ Container deploy-api-1 Starting 
+ Container deploy-api-1 Started 
+
+$ docker compose -f deploy/docker-compose.yml exec -T db psql -U musiwatch -d musiwatch -c SELECT * FROM uji_volume
+       catatan        
+----------------------
+ ditulis sebelum down
+(1 row)
+
+
+$ docker compose -f deploy/docker-compose.yml exec -T db psql -U musiwatch -d musiwatch -c DROP TABLE uji_volume
+DROP TABLE
+
+$ docker volume ls
+DRIVER    VOLUME NAME
+local     deploy_dbdata
+
+$ docker compose -f deploy/docker-compose.yml logs --tail 12 api
+api-1  | INFO:     Started server process [7]
+api-1  | INFO:     Waiting for application startup.
+api-1  | INFO:     Application startup complete.
+api-1  | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+api-1  | INFO:     172.18.0.1:60942 - "GET /health/ready HTTP/1.1" 200 OK
+

@@ -47,6 +47,21 @@ python3 scripts/summarize_latency.py docs/p1_curl.csv > docs/p1_tabel_curl.md
 
 Ikuti `android/README.md`.
 
+## Menjalankan Praktik 2
+
+Kebutuhan tambahan: Docker dengan Compose v2, kind 0.31 atau lebih baru, dan kubectl. Dari akar repositori:
+
+```bash
+cp deploy/.env.example deploy/.env       # lalu ganti DB_PASSWORD dengan nilai acak (huruf dan angka)
+docker compose -f deploy/docker-compose.yml up -d --build
+curl localhost:8000/health/ready
+docker compose -f deploy/docker-compose.yml down
+scripts/p2_kind.sh                       # deploy ke Kubernetes lokal
+```
+
+`scripts/p2_uji.sh` mengulang seluruh pengukuran dan menulis hasilnya ke `docs/p2/`. Lembar kerja: `docs/P2.md`.
+Hapus cluster dengan `kind delete cluster --name musiwatch`.
+
 ## Catatan perubahan dari modul
 
 - `scripts/measure_latency.sh`: modul mengambil ETag dengan `curl -sI` (permintaan HEAD). FastAPI menjawab HEAD

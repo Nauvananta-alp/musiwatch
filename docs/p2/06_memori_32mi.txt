@@ -1,0 +1,167 @@
+# percobaan A: hanya limits.memory yang diubah, sesuai teks modul
+$ kubectl apply -f /tmp/a.yaml
+service/musiwatch-api unchanged
+The Deployment "musiwatch-api" is invalid: spec.template.spec.containers[0].resources.requests: Invalid value: "512Mi": must be less than or equal to memory limit of 32Mi
+
+
+# percobaan B: requests.memory ikut diturunkan ke 32Mi
+$ kubectl apply -f /tmp/b.yaml
+deployment.apps/musiwatch-api configured
+service/musiwatch-api unchanged
+
+# detik ke-15
+$ kubectl get pods
+NAME                            READY   STATUS        RESTARTS   AGE
+musiwatch-api-b8db78457-5xnls   1/1     Running       0          16s
+musiwatch-api-b8db78457-zh5dg   0/1     Pending       0          14s
+musiwatch-api-cc665b79d-2lhbg   1/1     Terminating   0          27s
+musiwatch-api-cc665b79d-6ghbr   1/1     Terminating   0          27s
+musiwatch-api-cc665b79d-7zm5f   1/1     Terminating   0          64s
+musiwatch-api-cc665b79d-wbtf7   1/1     Running       0          64s
+musiwatch-api-cc665b79d-wgxq8   1/1     Running       0          64s
+
+# detik ke-30
+$ kubectl get pods
+NAME                            READY   STATUS              RESTARTS   AGE
+musiwatch-api-b8db78457-5xnls   1/1     Running             0          31s
+musiwatch-api-b8db78457-zh5dg   0/1     ContainerCreating   0          29s
+musiwatch-api-cc665b79d-2lhbg   0/1     Error               0          42s
+musiwatch-api-cc665b79d-6ghbr   0/1     Error               0          42s
+musiwatch-api-cc665b79d-7zm5f   1/1     Terminating         0          79s
+musiwatch-api-cc665b79d-wbtf7   1/1     Running             0          79s
+musiwatch-api-cc665b79d-wgxq8   1/1     Running             0          79s
+
+# detik ke-45
+$ kubectl get pods
+NAME                            READY   STATUS      RESTARTS     AGE
+musiwatch-api-b8db78457-5xnls   1/1     Running     0            46s
+musiwatch-api-b8db78457-zh5dg   0/1     OOMKilled   1 (5s ago)   44s
+musiwatch-api-cc665b79d-wbtf7   1/1     Running     0            94s
+musiwatch-api-cc665b79d-wgxq8   1/1     Running     0            94s
+
+# detik ke-60
+$ kubectl get pods
+NAME                            READY   STATUS        RESTARTS      AGE
+musiwatch-api-b8db78457-5xnls   1/1     Running       0             61s
+musiwatch-api-b8db78457-q965p   0/1     OOMKilled     1 (7s ago)    8s
+musiwatch-api-b8db78457-zh5dg   1/1     Running       2 (19s ago)   59s
+musiwatch-api-cc665b79d-wbtf7   1/1     Terminating   0             109s
+musiwatch-api-cc665b79d-wgxq8   1/1     Running       0             109s
+
+# detik ke-90
+$ kubectl get pods
+NAME                            READY   STATUS        RESTARTS      AGE
+musiwatch-api-b8db78457-5xnls   1/1     Running       0             91s
+musiwatch-api-b8db78457-q965p   1/1     Running       2 (35s ago)   38s
+musiwatch-api-b8db78457-zh5dg   1/1     Running       2 (49s ago)   89s
+musiwatch-api-cc665b79d-wgxq8   1/1     Terminating   0             2m19s
+
+$ kubectl describe pod musiwatch-api-b8db78457-q965p
+Name:             musiwatch-api-b8db78457-q965p
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             musiwatch-control-plane/172.18.0.2
+Start Time:       Tue, 22 Dec 2026 05:09:56 +0000
+Labels:           app=musiwatch-api
+                  pod-template-hash=b8db78457
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.21
+IPs:
+  IP:           10.244.0.21
+Controlled By:  ReplicaSet/musiwatch-api-b8db78457
+Containers:
+  api:
+    Container ID:   containerd://b8e7d221a75649856ba2fda3d4432fdca06eb8d4139ba18b31e7960c3d7bec5f
+    Image:          musiwatch/api:0.2.0
+    Image ID:       docker.io/library/import-2026-12-22@sha256:9e4006c6784be06961400a92c729379b5a045faa24e5889d95877d5841be50e0
+    Port:           8000/TCP
+    Host Port:      0/TCP
+    State:          Running
+      Started:      Tue, 22 Dec 2026 05:10:10 +0000
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Tue, 22 Dec 2026 05:09:58 +0000
+      Finished:     Tue, 22 Dec 2026 05:09:59 +0000
+    Ready:          True
+    Restart Count:  2
+    Limits:
+      cpu:     1
+      memory:  32Mi
+    Requests:
+      cpu:      500m
+      memory:   32Mi
+    Liveness:   http-get http://:8000/health/live delay=0s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Readiness:  http-get http://:8000/health/ready delay=0s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Environment Variables from:
+      api-secret  Secret  Optional: false
+    Environment:  <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-d6vtf (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-d6vtf:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                From               Message
+  ----     ------     ----               ----               -------
+  Normal   Scheduled  38s                default-scheduler  Successfully assigned default/musiwatch-api-b8db78457-q965p to musiwatch-control-plane
+  Warning  Unhealthy  35s (x2 over 37s)  kubelet            spec.containers{api}: Readiness probe failed: Get "http://10.244.0.21:8000/health/ready": EOF
+  Warning  BackOff    28s (x2 over 34s)  kubelet            spec.containers{api}: Back-off restarting failed container api in pod musiwatch-api-b8db78457-q965p_default(e6874708-d829-4e38-a266-c274e8dd328c)
+  Normal   Pulled     25s (x3 over 38s)  kubelet            spec.containers{api}: Container image "musiwatch/api:0.2.0" already present on machine and can be accessed by the pod
+  Normal   Created    24s (x3 over 38s)  kubelet            spec.containers{api}: Container created
+  Normal   Started    24s (x3 over 38s)  kubelet            spec.containers{api}: Container started
+  Warning  Unhealthy  24s (x3 over 38s)  kubelet            spec.containers{api}: Readiness probe failed: Get "http://10.244.0.21:8000/health/ready": dial tcp 10.244.0.21:8000: connect: connection refused
+
+$ kubectl logs musiwatch-api-b8db78457-q965p --previous
+INFO:     Started server process [14]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+
+# kembalikan nilai semula
+$ kubectl apply -f deploy/k8s/api.yaml
+deployment.apps/musiwatch-api configured
+service/musiwatch-api unchanged
+
+$ kubectl rollout status deployment/musiwatch-api --timeout=180s
+Waiting for deployment "musiwatch-api" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "musiwatch-api" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "musiwatch-api" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "musiwatch-api" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "musiwatch-api" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "musiwatch-api" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "musiwatch-api" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "musiwatch-api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "musiwatch-api" rollout to finish: 1 old replicas are pending termination...
+deployment "musiwatch-api" successfully rolled out
+
+$ kubectl get pods,svc
+NAME                                READY   STATUS        RESTARTS      AGE
+pod/musiwatch-api-b8db78457-5xnls   1/1     Terminating   0             104s
+pod/musiwatch-api-b8db78457-q965p   1/1     Terminating   2 (48s ago)   51s
+pod/musiwatch-api-b8db78457-zh5dg   1/1     Terminating   2 (62s ago)   102s
+pod/musiwatch-api-cc665b79d-gwdsg   1/1     Running       0             2s
+pod/musiwatch-api-cc665b79d-mdhpg   1/1     Running       0             1s
+pod/musiwatch-api-cc665b79d-pnvbs   1/1     Running       0             13s
+
+NAME                    TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
+service/kubernetes      ClusterIP   10.96.0.1       <none>        443/TCP   4m36s
+service/musiwatch-api   ClusterIP   10.96.176.167   <none>        80/TCP    4m29s
+

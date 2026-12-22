@@ -1,0 +1,105 @@
+$ kubectl get pods,svc -o wide
+NAME                                READY   STATUS    RESTARTS   AGE   IP           NODE                      NOMINATED NODE   READINESS GATES
+pod/musiwatch-api-cc665b79d-7bjcg   1/1     Running   0          23s   10.244.0.5   musiwatch-control-plane   <none>           <none>
+pod/musiwatch-api-cc665b79d-kkpcz   1/1     Running   0          23s   10.244.0.6   musiwatch-control-plane   <none>           <none>
+pod/musiwatch-api-cc665b79d-xsrxj   1/1     Running   0          23s   10.244.0.7   musiwatch-control-plane   <none>           <none>
+
+NAME                    TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE   SELECTOR
+service/kubernetes      ClusterIP   10.96.0.1       <none>        443/TCP   31s   <none>
+service/musiwatch-api   ClusterIP   10.96.176.167   <none>        80/TCP    24s   app=musiwatch-api
+
+$ curl -s localhost:8080/health/ready
+{"status":"ready","db_configured":true}
+# ulangan 1: hapus semua pod
+$ kubectl delete pod -l app=musiwatch-api --wait=false
+pod "musiwatch-api-cc665b79d-7bjcg" deleted from default namespace
+pod "musiwatch-api-cc665b79d-kkpcz" deleted from default namespace
+pod "musiwatch-api-cc665b79d-xsrxj" deleted from default namespace
+
+$ kubectl get pods
+NAME                            READY   STATUS        RESTARTS   AGE
+musiwatch-api-cc665b79d-7bjcg   1/1     Terminating   0          35s
+musiwatch-api-cc665b79d-jkk7v   1/1     Running       0          11s
+musiwatch-api-cc665b79d-kkpcz   1/1     Terminating   0          35s
+musiwatch-api-cc665b79d-klvk2   1/1     Running       0          11s
+musiwatch-api-cc665b79d-rdnts   1/1     Running       0          11s
+musiwatch-api-cc665b79d-xsrxj   1/1     Terminating   0          35s
+
+ulangan 1: 3 pod baru Ready dalam 10.87 detik
+
+# ulangan 2: hapus semua pod
+$ kubectl delete pod -l app=musiwatch-api --wait=false
+pod "musiwatch-api-cc665b79d-jkk7v" deleted from default namespace
+pod "musiwatch-api-cc665b79d-klvk2" deleted from default namespace
+pod "musiwatch-api-cc665b79d-rdnts" deleted from default namespace
+
+$ kubectl get pods
+NAME                            READY   STATUS        RESTARTS   AGE
+musiwatch-api-cc665b79d-j8wdd   1/1     Running       0          11s
+musiwatch-api-cc665b79d-jkk7v   1/1     Terminating   0          57s
+musiwatch-api-cc665b79d-k8vqk   1/1     Running       0          11s
+musiwatch-api-cc665b79d-klvk2   1/1     Terminating   0          57s
+musiwatch-api-cc665b79d-rdnts   1/1     Terminating   0          57s
+musiwatch-api-cc665b79d-xmj5t   1/1     Running       0          11s
+
+ulangan 2: 3 pod baru Ready dalam 11.21 detik
+
+# ulangan 3: hapus semua pod
+$ kubectl delete pod -l app=musiwatch-api --wait=false
+pod "musiwatch-api-cc665b79d-j8wdd" deleted from default namespace
+pod "musiwatch-api-cc665b79d-k8vqk" deleted from default namespace
+pod "musiwatch-api-cc665b79d-xmj5t" deleted from default namespace
+
+$ kubectl get pods
+NAME                            READY   STATUS        RESTARTS   AGE
+musiwatch-api-cc665b79d-7zm5f   1/1     Running       0          2s
+musiwatch-api-cc665b79d-j8wdd   1/1     Terminating   0          48s
+musiwatch-api-cc665b79d-k8vqk   1/1     Terminating   0          48s
+musiwatch-api-cc665b79d-wbtf7   1/1     Running       0          2s
+musiwatch-api-cc665b79d-wgxq8   1/1     Running       0          2s
+musiwatch-api-cc665b79d-xmj5t   1/1     Terminating   0          48s
+
+ulangan 3: 3 pod baru Ready dalam 1.76 detik
+
+$ kubectl scale deployment musiwatch-api --replicas=5
+deployment.apps/musiwatch-api scaled
+
+$ kubectl rollout status deployment/musiwatch-api --timeout=120s
+Waiting for deployment "musiwatch-api" rollout to finish: 3 out of 5 new replicas have been updated...
+Waiting for deployment "musiwatch-api" rollout to finish: 3 of 5 updated replicas are available...
+Waiting for deployment "musiwatch-api" rollout to finish: 4 of 5 updated replicas are available...
+deployment "musiwatch-api" successfully rolled out
+
+$ kubectl get pods
+NAME                            READY   STATUS    RESTARTS   AGE
+musiwatch-api-cc665b79d-2lhbg   1/1     Running   0          11s
+musiwatch-api-cc665b79d-6ghbr   1/1     Running   0          11s
+musiwatch-api-cc665b79d-7zm5f   1/1     Running   0          48s
+musiwatch-api-cc665b79d-wbtf7   1/1     Running   0          48s
+musiwatch-api-cc665b79d-wgxq8   1/1     Running   0          48s
+
+$ kubectl logs -l app=musiwatch-api --tail=4
+INFO:     10.244.0.1:44394 - "GET /health/live HTTP/1.1" 200 OK
+INFO:     10.244.0.1:44398 - "GET /health/ready HTTP/1.1" 200 OK
+INFO:     10.244.0.1:56674 - "GET /health/live HTTP/1.1" 200 OK
+INFO:     10.244.0.1:56676 - "GET /health/ready HTTP/1.1" 200 OK
+INFO:     10.244.0.1:41326 - "GET /health/live HTTP/1.1" 200 OK
+INFO:     10.244.0.1:41340 - "GET /health/ready HTTP/1.1" 200 OK
+INFO:     10.244.0.1:34186 - "GET /health/live HTTP/1.1" 200 OK
+INFO:     10.244.0.1:34200 - "GET /health/ready HTTP/1.1" 200 OK
+INFO:     10.244.0.1:42704 - "GET /health/live HTTP/1.1" 200 OK
+INFO:     10.244.0.1:42712 - "GET /health/ready HTTP/1.1" 200 OK
+INFO:     10.244.0.1:46178 - "GET /health/live HTTP/1.1" 200 OK
+INFO:     10.244.0.1:46190 - "GET /health/ready HTTP/1.1" 200 OK
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     10.244.0.1:44858 - "GET /health/live HTTP/1.1" 200 OK
+INFO:     10.244.0.1:44864 - "GET /health/ready HTTP/1.1" 200 OK
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     10.244.0.1:47824 - "GET /health/live HTTP/1.1" 200 OK
+INFO:     10.244.0.1:47828 - "GET /health/ready HTTP/1.1" 200 OK
+
+$ kubectl scale deployment musiwatch-api --replicas=3
+deployment.apps/musiwatch-api scaled
+
