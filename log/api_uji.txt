@@ -1,0 +1,230 @@
+.+.........+++++++++++++++++++++++++++++++++++++++*.+..+...+...+.+...+...+..+............+......+...+....+.....+......+++++++++++++++++++++++++++++++++++++++*...................+..........+..+..........+........+...++++++
+...+.....+...+...............+..........+...+......+++++++++++++++++++++++++++++++++++++++*.+...+++++++++++++++++++++++++++++++++++++++*...+...............+.+...+........+..........+............+......+..+...+....+...+...+..+...+......+....+...........+.............+..+................+..................+...........+......+...+....+.....+.......+........+............+.+........+.......+.........+......+........+....+...+..............+....+..+.......+...........+.+...+...........+.+.....+......+.......+........+....+.........+.....+....+.....+...+............+..........+...+..+...+....+.........+...........+....+.................+...+......+.+........+......+.+..............+....+.........+......+...........+...............+.+...+..+....+.....+.+..+.....................+....+..+....+..+.............+..+....+......+..+..........+.....+.......+.........+...........+......+.........+......+...+.........+.......+........+...+.......+...+.....+..................+.+.....+.+..+.......+...+...+........+.+...+......+..+...+.......+...+.................+..........+.....+....+.....+....+......+.........+.....+......++++++
+writing RSA key
+OK: deploy/secrets diabaikan Git
+Created a new local CA 💥
+The local CA is now installed in the system trust store! ⚡️
+ERROR: no Firefox and/or Chrome/Chromium security databases found
+The local CA is already installed in Java's trust store! 👍
+
+Note: the local CA is not installed in the Firefox and/or Chrome/Chromium trust store.
+Run "mkcert -install" for certificates to be trusted automatically ⚠️
+
+Created a new certificate valid for the following names 📜
+ - "api.musiwatch.test"
+ - "localhost"
+ - "127.0.0.1"
+ - "10.0.2.2"
+
+The certificate is at "deploy/certs/api.pem" and the key at "deploy/certs/api-key.pem" ✅
+
+It will expire on 22 March 2029 🗓
+
+Root CA untuk dipasang di emulator: /home/runner/.local/share/mkcert/rootCA.pem
+Emulator: Settings > Security > Encryption & credentials > Install a certificate > CA certificate
+NOTICE:  extension "pgcrypto" already exists, skipping
+NOTICE:  relation "users" already exists, skipping
+## pytest sebelum perbaikan
+# kode aplikasi: akhir Praktik 3, uji: Praktik 4a
+$ pytest -q
+FFFFFFFF.F                                                               [100%]
+=================================== FAILURES ===================================
+/tmp/tmp.X43ELtcQ5n/api/tests/test_security.py:7: AssertionError: assert 404 == 401
+/tmp/tmp.X43ELtcQ5n/api/tests/test_security.py:11: assert 404 == 403
+/tmp/tmp.X43ELtcQ5n/api/tests/test_security.py:15: assert 404 == 200
+/tmp/tmp.X43ELtcQ5n/api/tests/test_security.py:19: AssertionError: assert 200 == 401
+/tmp/tmp.X43ELtcQ5n/api/tests/test_security.py:22: AssertionError: assert 200 == 401
+/tmp/tmp.X43ELtcQ5n/api/tests/test_security.py:25: AssertionError: assert 200 == 401
+/tmp/tmp.X43ELtcQ5n/api/tests/test_security.py:31: assert (422 == 200)
+/tmp/tmp.X43ELtcQ5n/api/tests/test_security.py:38: KeyError: 'results'
+/tmp/tmp.X43ELtcQ5n/api/tests/test_security.py:54: AssertionError: assert 200 == 401
+=============================== warnings summary ===============================
+../../venv/lib/python3.12/site-packages/starlette/testclient.py:40
+  /tmp/venv/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_security.py::test_tanpa_token_401 - AssertionError: assert 404 == 401
+ +  where 404 = <Response [404 Not Found]>.status_code
+ +    where <Response [404 Not Found]> = get('/v1/stations/S-001/measurements')
+ +      where get = <starlette.testclient.TestClient object at 0x7f20feba2030>.get
+FAILED tests/test_security.py::test_wilayah_lain_403 - assert 404 == 403
+ +  where 404 = <Response [404 Not Found]>.status_code
+FAILED tests/test_security.py::test_wilayah_sendiri_200 - assert 404 == 200
+ +  where 404 = <Response [404 Not Found]>.status_code
+FAILED tests/test_security.py::test_alg_none_ditolak - AssertionError: assert 200 == 401
+ +  where 200 = <Response [200 OK]>.status_code
+ +    where <Response [200 OK]> = get('/v1/stations', headers={'Authorization': 'Bearer eyJhbGciOiAibm9uZSIsICJ0eXAiOiAiSldUIn0.eyJzdWIiOiAieCIsICJyb2xlIjogImFkbWluIn0.'})
+ +      where get = <starlette.testclient.TestClient object at 0x7f20feba2030>.get
+FAILED tests/test_security.py::test_audiens_salah_ditolak - AssertionError: assert 200 == 401
+ +  where 200 = <Response [200 OK]>.status_code
+ +    where <Response [200 OK]> = get('/v1/stations', headers={'Authorization': 'Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1LWliLTEiLCJyb2xlIjoicGV0dWdhcyIsInJlZ2lvbiI...eZlYWvkAkHD2MMmj_MvwKUQ7ZhkI425KBtLbjNE--tLP-HNPVY_6yffnW8tKmodGqLRgOe0V2MBSAXdpEt6cFR6Ybj8nn1bmQmy1usN-5JMsUPi9dpMIw'})
+ +      where get = <starlette.testclient.TestClient object at 0x7f20feba2030>.get
+FAILED tests/test_security.py::test_token_kedaluwarsa_ditolak - AssertionError: assert 200 == 401
+ +  where 200 = <Response [200 OK]>.status_code
+ +    where <Response [200 OK]> = get('/v1/stations', headers={'Authorization': 'Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1LWliLTEiLCJyb2xlIjoicGV0dWdhcyIsInJlZ2lvbiI...y-48QCBCfoXcMgAxthrgl-6uXIAOy-GBbMa1u0nieidlpYyFJkh1qtwmIFgGSHgqgx7nHx-LgNtwfpG-rV9SKUSm3WbNV10Rx7NOkCHEzB4soyoka3SPA'})
+ +      where get = <starlette.testclient.TestClient object at 0x7f20feba2030>.get
+FAILED tests/test_security.py::test_push_wilayah_lain_ditolak - assert (422 == 200)
+ +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+FAILED tests/test_security.py::test_push_ubah_baris_wilayah_lain_ditolak - KeyError: 'results'
+FAILED tests/test_security.py::test_payload_diubah_ditolak - AssertionError: assert 200 == 401
+ +  where 200 = <Response [200 OK]>.status_code
+ +    where <Response [200 OK]> = get('/v1/stations', headers={'Authorization': 'Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiAidS1pYi0xIiwgInJvbGUiOiAiYWRtaW4iLCAicmVnaW9...S6CJtwZsj1pcLnsud3kDQLpgIb7HtXLJ4kRC3qV9DUBWA6fCpqT7jyjgGnP2s43L8EoCv4bwJwsNbod_QSJ2Auunuj2tmYcZaHzjqMui_K7ehOHPctFsQ'})
+ +      where get = <starlette.testclient.TestClient object at 0x7f20feba2030>.get
+9 failed, 1 passed, 1 warning in 0.30s
+## pytest: kode paket P4a sebelum pemeriksaan baris lama ditambahkan
+# kode P4a tanpa pemeriksaan wilayah baris yang sudah ada
+$ pytest -q
+.......F..                                                               [100%]
+=================================== FAILURES ===================================
+/tmp/tmp.zhUfIMDBwn/api/tests/test_security.py:41: AssertionError: assert 'updated' == 'forbidden'
+=============================== warnings summary ===============================
+../../venv/lib/python3.12/site-packages/starlette/testclient.py:40
+  /tmp/venv/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_security.py::test_push_ubah_baris_wilayah_lain_ditolak - AssertionError: assert 'updated' == 'forbidden'
+  
+  - forbidden
+  + updated
+1 failed, 9 passed, 1 warning in 0.29s
+## pytest sesudah perbaikan
+$ pytest -v
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.3.3, pluggy-1.7.0 -- /tmp/venv/bin/python3
+rootdir: /home/runner/work/musiwatch/musiwatch/api
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 10 items
+
+tests/test_security.py::test_tanpa_token_401 PASSED                      [ 10%]
+tests/test_security.py::test_wilayah_lain_403 PASSED                     [ 20%]
+tests/test_security.py::test_wilayah_sendiri_200 PASSED                  [ 30%]
+tests/test_security.py::test_alg_none_ditolak PASSED                     [ 40%]
+tests/test_security.py::test_audiens_salah_ditolak PASSED                [ 50%]
+tests/test_security.py::test_token_kedaluwarsa_ditolak PASSED            [ 60%]
+tests/test_security.py::test_push_wilayah_lain_ditolak PASSED            [ 70%]
+tests/test_security.py::test_push_ubah_baris_wilayah_lain_ditolak PASSED [ 80%]
+tests/test_security.py::test_pull_hanya_wilayah_sendiri PASSED           [ 90%]
+tests/test_security.py::test_payload_diubah_ditolak PASSED               [100%]
+
+=============================== warnings summary ===============================
+../../../../../../tmp/venv/lib/python3.12/site-packages/starlette/testclient.py:40
+  /tmp/venv/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 10 passed, 1 warning in 0.31s =========================
+## TLS
+$ curl -v --cacert "$(mkcert -CAROOT)/rootCA.pem" https://localhost:8443/health/live
+* Host localhost:8443 was resolved.
+* IPv6: ::1
+* IPv4: 127.0.0.1
+*   Trying [::1]:8443...
+* ALPN: curl offers h2,http/1.1
+* TLSv1.3 (OUT), TLS handshake, Client hello (1):
+* SSL Trust Anchors:
+*   CAfile: /home/runner/.local/share/mkcert/rootCA.pem
+*   CApath: /etc/ssl/certs
+* TLSv1.3 (IN), TLS handshake, Server hello (2):
+* TLSv1.3 (IN), TLS change cipher, Change cipher spec (1):
+* TLSv1.3 (IN), TLS handshake, Encrypted Extensions (8):
+* TLSv1.3 (IN), TLS handshake, Certificate (11):
+* TLSv1.3 (IN), TLS handshake, CERT verify (15):
+* TLSv1.3 (IN), TLS handshake, Finished (20):
+* TLSv1.3 (OUT), TLS change cipher, Change cipher spec (1):
+* TLSv1.3 (OUT), TLS handshake, Finished (20):
+* SSL connection using TLSv1.3 / TLS_AES_128_GCM_SHA256 / x25519 / RSASSA-PSS
+* ALPN: server accepted h2
+* Server certificate:
+*   subject: O=mkcert development certificate; OU=runner@runnervmee2he
+*   start date: Dec 22 05:38:42 2026 GMT
+*   expire date: Mar 22 05:38:42 2029 GMT
+*   issuer: O=mkcert development CA; OU=runner@runnervmee2he; CN=mkcert runner@runnervmee2he
+*   Certificate level 0: Public key type RSA (2048/112 Bits/secBits), signed using sha256WithRSAEncryption
+*   Certificate level 1: Public key type RSA (3072/128 Bits/secBits), signed using sha256WithRSAEncryption
+*   subjectAltName: "localhost" matches cert's "localhost"
+* SSL certificate verified via OpenSSL.
+* Established connection to localhost (::1 port 8443) from ::1 port 43050 
+* using HTTP/2
+> GET /health/live HTTP/2
+> Host: localhost:8443
+> User-Agent: curl/8.18.0
+> Accept: */*
+> 
+* Request completely sent off
+* TLSv1.3 (IN), TLS handshake, Newsession Ticket (4):
+< HTTP/2 200 
+< alt-svc: h3=":8443"; ma=2592000
+< content-type: application/json
+< date: Tue, 22 Dec 2026 05:39:11 GMT
+< server: Caddy
+< server: uvicorn
+< content-length: 18
+< 
+* Connection #0 to host localhost:8443 left intact
+{"status":"alive"}
+
+$ curl https://localhost:8443/health/live      # klien yang tidak memercayai CA mkcert
+curl: (60) SSL certificate OpenSSL verify result: unable to get local issuer certificate (20)
+
+$ curl http://localhost:8000/health/live
+curl: (7) Failed to connect to localhost port 8000 after 0 ms: Could not connect to server
+
+$ docker compose ps
+NAME             IMAGE                 COMMAND                  SERVICE   CREATED          STATUS                   PORTS
+deploy-api-1     musiwatch/api:0.4.0   "sh -c 'uvicorn app.…"   api       10 seconds ago   Up 4 seconds             8000/tcp
+deploy-caddy-1   caddy:2.8-alpine      "caddy run --config …"   caddy     10 seconds ago   Up 4 seconds             80/tcp, 443/tcp, 2019/tcp, 443/udp, 0.0.0.0:8443->8443/tcp, [::]:8443->8443/tcp
+deploy-db-1      postgres:16-alpine    "docker-entrypoint.s…"   db        10 seconds ago   Up 9 seconds (healthy)   127.0.0.1:5432->5432/tcp
+## otorisasi lewat API sungguhan
+# login salah
+{"detail":"username atau kata sandi salah"} (HTTP 401)
+# tanpa token
+{"detail":"token tidak ada"} (HTTP 401)
+# petugas.ib ke S-001 (wilayah sendiri)
+ (HTTP 200)
+# petugas.ib ke S-002 (wilayah lain)
+{"detail":"stasiun di luar wilayah Anda"} (HTTP 403)
+
+# scripts/test_sync.sh lewat TLS dengan token
+1) baru        -> created
+{"results":[{"id":"5c1ffb0e-37d0-48df-a5a8-e5ea67a52ce7","status":"created","version":1}]}
+2) kirim ulang -> duplicate
+{"results":[{"id":"5c1ffb0e-37d0-48df-a5a8-e5ea67a52ce7","status":"duplicate","version":1}]}
+3) ubah v1     -> updated
+{"results":[{"id":"5c1ffb0e-37d0-48df-a5a8-e5ea67a52ce7","status":"updated","version":2}]}
+4) ubah v1 lagi-> conflict
+{"results":[{"id":"5c1ffb0e-37d0-48df-a5a8-e5ea67a52ce7","status":"conflict","server_version":2}]}
+5) hapus v2    -> updated (tombstone)
+{"results":[{"id":"5c1ffb0e-37d0-48df-a5a8-e5ea67a52ce7","status":"updated","version":3}]}
+6) pull        -> baris dengan deleted=true dan change_seq terbaru
+            "id": "5c1ffb0e-37d0-48df-a5a8-e5ea67a52ce7",
+            "version": 3,
+            "deleted": true,
+            "change_seq": 8
+## secret
+$ git log --all --oneline -- deploy/secrets deploy/certs deploy/.env
+(kosong bila tidak ada baris di atas)
+
+$ git log --all -G"BEGIN (RSA |EC )?PRIVATE KEY" --oneline
+(kosong bila tidak ada baris di atas)
+
+$ git check-ignore deploy/.env deploy/secrets/jwt_private.pem deploy/certs/api-key.pem
+deploy/.env
+deploy/secrets/jwt_private.pem
+deploy/certs/api-key.pem
+
+$ docker compose exec api ls -l /run/secrets/jwt
+total 8
+-rw-r--r-- 1 1001 1001 1704 Dec 22 05:38 jwt_private.pem
+-rw-r--r-- 1 1001 1001  451 Dec 22 05:38 jwt_public.pem
+
+$ docker compose exec api sh -c "touch /run/secrets/jwt/x"
+touch: cannot touch '/run/secrets/jwt/x': Read-only file system
+
+$ docker history musiwatch/api:0.4.0 | grep -ciE "private key|password"
+0

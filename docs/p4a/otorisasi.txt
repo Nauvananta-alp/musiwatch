@@ -1,0 +1,25 @@
+# login salah
+{"detail":"username atau kata sandi salah"} (HTTP 401)
+# tanpa token
+{"detail":"token tidak ada"} (HTTP 401)
+# petugas.ib ke S-001 (wilayah sendiri)
+ (HTTP 200)
+# petugas.ib ke S-002 (wilayah lain)
+{"detail":"stasiun di luar wilayah Anda"} (HTTP 403)
+
+# scripts/test_sync.sh lewat TLS dengan token
+1) baru        -> created
+{"results":[{"id":"5c1ffb0e-37d0-48df-a5a8-e5ea67a52ce7","status":"created","version":1}]}
+2) kirim ulang -> duplicate
+{"results":[{"id":"5c1ffb0e-37d0-48df-a5a8-e5ea67a52ce7","status":"duplicate","version":1}]}
+3) ubah v1     -> updated
+{"results":[{"id":"5c1ffb0e-37d0-48df-a5a8-e5ea67a52ce7","status":"updated","version":2}]}
+4) ubah v1 lagi-> conflict
+{"results":[{"id":"5c1ffb0e-37d0-48df-a5a8-e5ea67a52ce7","status":"conflict","server_version":2}]}
+5) hapus v2    -> updated (tombstone)
+{"results":[{"id":"5c1ffb0e-37d0-48df-a5a8-e5ea67a52ce7","status":"updated","version":3}]}
+6) pull        -> baris dengan deleted=true dan change_seq terbaru
+            "id": "5c1ffb0e-37d0-48df-a5a8-e5ea67a52ce7",
+            "version": 3,
+            "deleted": true,
+            "change_seq": 8

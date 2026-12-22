@@ -1,0 +1,27 @@
+$ pytest -v
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.3.3, pluggy-1.7.0 -- /tmp/venv/bin/python3
+rootdir: /home/runner/work/musiwatch/musiwatch/api
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 10 items
+
+tests/test_security.py::test_tanpa_token_401 PASSED                      [ 10%]
+tests/test_security.py::test_wilayah_lain_403 PASSED                     [ 20%]
+tests/test_security.py::test_wilayah_sendiri_200 PASSED                  [ 30%]
+tests/test_security.py::test_alg_none_ditolak PASSED                     [ 40%]
+tests/test_security.py::test_audiens_salah_ditolak PASSED                [ 50%]
+tests/test_security.py::test_token_kedaluwarsa_ditolak PASSED            [ 60%]
+tests/test_security.py::test_push_wilayah_lain_ditolak PASSED            [ 70%]
+tests/test_security.py::test_push_ubah_baris_wilayah_lain_ditolak PASSED [ 80%]
+tests/test_security.py::test_pull_hanya_wilayah_sendiri PASSED           [ 90%]
+tests/test_security.py::test_payload_diubah_ditolak PASSED               [100%]
+
+=============================== warnings summary ===============================
+../../../../../../tmp/venv/lib/python3.12/site-packages/starlette/testclient.py:40
+  /tmp/venv/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 10 passed, 1 warning in 0.31s =========================

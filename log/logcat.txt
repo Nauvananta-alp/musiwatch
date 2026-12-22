@@ -1,0 +1,25 @@
+--------- beginning of main
+12-22 05:45:14.135  6190  6190 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-22 05:45:15.009  1536  1536 E InputConnectionWrapper: InputConnectionWrapper.waitForInputConnectionFutureInternal():1688 Failed to get the input connection call's result.
+12-22 05:45:15.009  1536  1536 E InputConnectionWrapper: java.util.concurrent.TimeoutException: Waited 100 milliseconds (plus 13 milliseconds, 260986 nanoseconds delay) for qfs@3bcd11e[status=PENDING, info=[task=[running=[RUNNING ON ICWrapper-1], euq@a505dff]]]
+12-22 05:45:15.009  1536  1536 E InputConnectionWrapper: 	at qcq.get(PG:52)
+12-22 05:45:15.009  1536  1536 E InputConnectionWrapper: 	at kcs.e(PG:10)
+12-22 05:45:15.009  1536  1536 E InputConnectionWrapper: 	at kcs.d(PG:20)
+12-22 05:45:15.009  1536  1536 E InputConnectionWrapper: 	at kcs.s(PG:56)
+12-22 05:45:15.009  1536  1536 E InputConnectionWrapper: 	at kfo.g(PG:15)
+12-22 05:45:15.009  1536  1536 E InputConnectionWrapper: 	at kgn.onFinishInput(PG:64)
+12-22 05:45:15.009  1536  1536 E InputConnectionWrapper: 	at android.inputmethodservice.InputMethodService.doFinishInput(InputMethodService.java:3492)
+12-22 05:45:15.009  1536  1536 E InputConnectionWrapper: 	at android.inputmethodservice.InputMethodService.doStartInput(InputMethodService.java:3509)
+12-22 05:45:15.009  1536  1536 E InputConnectionWrapper: 	at android.inputmethodservice.InputMethodService$InputMethodImpl.startInput(InputMethodService.java:879)
+12-22 05:45:15.009  1536  1536 E InputConnectionWrapper: 	at android.inputmethodservice.InputMethodService$InputMethodImpl.dispatchStartInput(InputMethodService.java:908)
+12-22 05:45:15.009  1536  1536 E InputConnectionWrapper: 	at android.inputmethodservice.IInputMethodWrapper.executeMessage(IInputMethodWrapper.java:201)
+12-22 05:45:15.009  1536  1536 E InputConnectionWrapper: 	at com.android.internal.os.HandlerCaller$MyHandler.handleMessage(HandlerCaller.java:44)
+12-22 05:45:15.009  1536  1536 E InputConnectionWrapper: 	at android.os.Handler.dispatchMessage(Handler.java:110)
+12-22 05:45:15.009  1536  1536 E InputConnectionWrapper: 	at android.os.Looper.loopOnce(Looper.java:248)
+12-22 05:45:15.009  1536  1536 E InputConnectionWrapper: 	at android.os.Looper.loop(Looper.java:338)
+12-22 05:45:15.009  1536  1536 E InputConnectionWrapper: 	at android.app.ActivityThread.main(ActivityThread.java:9067)
+12-22 05:45:15.009  1536  1536 E InputConnectionWrapper: 	at java.lang.reflect.Method.invoke(Native Method)
+12-22 05:45:15.009  1536  1536 E InputConnectionWrapper: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+12-22 05:45:15.009  1536  1536 E InputConnectionWrapper: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+12-22 05:45:17.502   526   612 E HwcComposer: getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-22 05:45:17.502   526   612 E HWComposer: getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)

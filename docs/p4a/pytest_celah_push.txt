@@ -1,0 +1,17 @@
+# kode P4a tanpa pemeriksaan wilayah baris yang sudah ada
+$ pytest -q
+.......F..                                                               [100%]
+=================================== FAILURES ===================================
+/tmp/tmp.zhUfIMDBwn/api/tests/test_security.py:41: AssertionError: assert 'updated' == 'forbidden'
+=============================== warnings summary ===============================
+../../venv/lib/python3.12/site-packages/starlette/testclient.py:40
+  /tmp/venv/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_security.py::test_push_ubah_baris_wilayah_lain_ditolak - AssertionError: assert 'updated' == 'forbidden'
+  
+  - forbidden
+  + updated
+1 failed, 9 passed, 1 warning in 0.29s

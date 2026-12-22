@@ -1,0 +1,31 @@
+INFO:     Started server process [8]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     172.18.0.4:46056 - "POST /v1/auth/login HTTP/1.1" 200 OK
+INFO:     172.18.0.4:46056 - "POST /v1/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     172.18.0.4:46056 - "GET /v1/stations/S-001/measurements HTTP/1.1" 401 Unauthorized
+INFO:     172.18.0.4:46056 - "GET /v1/stations/S-001/measurements HTTP/1.1" 200 OK
+INFO:     172.18.0.4:46056 - "GET /v1/stations/S-002/measurements HTTP/1.1" 403 Forbidden
+INFO:     172.18.0.4:46056 - "POST /v1/sync/push HTTP/1.1" 200 OK
+INFO:     172.18.0.4:46056 - "POST /v1/sync/push HTTP/1.1" 200 OK
+INFO:     172.18.0.4:46056 - "POST /v1/sync/push HTTP/1.1" 200 OK
+INFO:     172.18.0.4:46056 - "POST /v1/sync/push HTTP/1.1" 200 OK
+INFO:     172.18.0.4:46056 - "POST /v1/sync/push HTTP/1.1" 200 OK
+INFO:     172.18.0.4:46056 - "GET /v1/sync/pull?since=0 HTTP/1.1" 200 OK
+INFO:     172.18.0.4:52770 - "GET /v1/sync/pull?since=0 HTTP/1.1" 401 Unauthorized
+INFO:     172.18.0.4:57896 - "POST /v1/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     172.18.0.4:48746 - "POST /v1/auth/login HTTP/1.1" 200 OK
+INFO:     172.18.0.4:48746 - "GET /v1/sync/pull?since=0 HTTP/1.1" 200 OK
+INFO:     172.18.0.4:54012 - "POST /v1/sync/push HTTP/1.1" 200 OK
+INFO:     172.18.0.4:54012 - "GET /v1/sync/pull?since=8 HTTP/1.1" 200 OK
+INFO:     172.18.0.4:33228 - "POST /v1/sync/push HTTP/1.1" 200 OK
+INFO:     172.18.0.4:33228 - "GET /v1/sync/pull?since=9 HTTP/1.1" 200 OK
+INFO:     Started server process [8]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     172.18.0.4:45806 - "POST /v1/sync/push HTTP/1.1" 401 Unauthorized
+INFO:     172.18.0.4:44990 - "POST /v1/auth/login HTTP/1.1" 200 OK
+INFO:     172.18.0.4:44990 - "POST /v1/sync/push HTTP/1.1" 200 OK
+INFO:     172.18.0.4:44990 - "GET /v1/sync/pull?since=9 HTTP/1.1" 200 OK
