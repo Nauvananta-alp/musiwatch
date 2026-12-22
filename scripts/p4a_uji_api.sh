@@ -37,9 +37,10 @@ echo "## pytest sesudah perbaikan"
 echo "## TLS"
 {
   echo '$ curl -v --cacert "$(mkcert -CAROOT)/rootCA.pem" https://localhost:8443/health/live'
-  curl -v --cacert "$CA" https://localhost:8443/health/live 2>&1 | grep -vE '^[{}] |bytes data'
-  echo; echo '$ curl https://localhost:8443/health/live      # tanpa CA mkcert'
-  curl -sS --capath /dev/null --cacert /dev/null https://localhost:8443/health/live 2>&1 || true
+  curl -sv --cacert "$CA" https://localhost:8443/health/live 2>&1 | grep -vE '^[{}] |bytes data|HTTP/2\] \[1\]'
+  echo; echo '$ curl https://localhost:8443/health/live      # klien yang tidak memercayai CA mkcert'
+  openssl req -x509 -newkey rsa:2048 -nodes -keyout /tmp/lain.key -out /tmp/lain.pem -subj "/CN=CA lain" -days 1 2>/dev/null
+  curl -sS --capath /tmp/kosong --cacert /tmp/lain.pem https://localhost:8443/health/live 2>&1 | head -1 || true
   echo; echo '$ curl http://localhost:8000/health/live'
   curl -sS http://localhost:8000/health/live 2>&1 || true
   echo; echo '$ docker compose ps'; $DC ps

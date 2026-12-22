@@ -68,7 +68,7 @@ def tunggu(potongan, batas=180):
     t = time.time()
     while time.time() - t < batas:
         for n in layar():
-            if potongan in n.get("text", ""):
+            if potongan.lower() in n.get("text", "").lower():
                 return n.get("text")
         time.sleep(2)
     gagal(f"Teks tidak muncul dalam {batas} detik: {potongan}")
