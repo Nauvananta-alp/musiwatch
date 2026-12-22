@@ -1,0 +1,94 @@
+Server: http://10.0.2.2:8000
+
+== Muat 50 stasiun, profil: full ==
+#1: 44 ms (13358 karakter)
+#2: 33 ms (13358 karakter)
+#3: 12 ms (13358 karakter)
+#4: 20 ms (13358 karakter)
+#5: 36 ms (13358 karakter)
+#6: 10 ms (13358 karakter)
+#7: 45 ms (13358 karakter)
+#8: 7 ms (13358 karakter)
+#9: 21 ms (13358 karakter)
+#10: 19 ms (13358 karakter)
+Profil full -> median 20.5 ms, maks 45 ms, panggilan pertama 44 ms
+
+Server: http://10.0.2.2:8000
+
+== Muat 50 stasiun, profil: hsdpa ==
+#1: 454 ms (13358 karakter)
+#2: 146 ms (13358 karakter)
+#3: 160 ms (13358 karakter)
+#4: 172 ms (13358 karakter)
+#5: 142 ms (13358 karakter)
+#6: 152 ms (13358 karakter)
+#7: 113 ms (13358 karakter)
+#8: 174 ms (13358 karakter)
+#9: 190 ms (13358 karakter)
+#10: 138 ms (13358 karakter)
+Profil hsdpa -> median 156.0 ms, maks 454 ms, panggilan pertama 454 ms
+
+Server: http://10.0.2.2:8000
+
+== Muat 50 stasiun, profil: edge ==
+#1: 683 ms (13358 karakter)
+#2: 354 ms (13358 karakter)
+#3: 317 ms (13358 karakter)
+#4: 419 ms (13358 karakter)
+#5: 288 ms (13358 karakter)
+#6: 409 ms (13358 karakter)
+#7: 287 ms (13358 karakter)
+#8: 220 ms (13358 karakter)
+#9: 217 ms (13358 karakter)
+#10: 187 ms (13358 karakter)
+Profil edge -> median 302.5 ms, maks 683 ms, panggilan pertama 683 ms
+
+Server: http://10.0.2.2:8000
+
+== /v1/flaky 20x TANPA retry ==
+#1: sukses (kode 200) 248 ms
+#2: sukses (kode 200) 272 ms
+#3: gagal (kode 503) 24 ms
+#4: sukses (kode 200) 368 ms
+#5: sukses (kode 200) 164 ms
+#6: sukses (kode 200) 363 ms
+#7: gagal (kode 503) 1 ms
+#8: sukses (kode 200) 291 ms
+#9: sukses (kode 200) 140 ms
+#10: gagal (kode 503) 1 ms
+#11: sukses (kode 200) 331 ms
+#12: sukses (kode 200) 220 ms
+#13: sukses (kode 200) 190 ms
+#14: sukses (kode 200) 75 ms
+#15: sukses (kode 200) 170 ms
+#16: sukses (kode 200) 68 ms
+#17: sukses (kode 200) 193 ms
+#18: sukses (kode 200) 118 ms
+#19: gagal (kode 503) 2 ms
+#20: gagal (kode 503) 1 ms
+Ringkasan TANPA retry: sukses 15, gagal 5, durasi maks 368 ms
+
+Server: http://10.0.2.2:8000
+
+== /v1/flaky 20x DENGAN retry ==
+#1: sukses (kode 200) 393 ms
+#2: sukses (kode 200) 357 ms
+#3: sukses (kode 200) 261 ms
+#4: sukses (kode 200) 363 ms
+#5: sukses (kode 200) 317 ms
+#6: sukses (kode 200) 212 ms
+#7: sukses (kode 200) 1004 ms
+#8: sukses (kode 200) 360 ms
+#9: sukses (kode 200) 865 ms
+#10: sukses (kode 200) 956 ms
+#11: sukses (kode 200) 803 ms
+#12: sukses (kode 200) 129 ms
+#13: sukses (kode 200) 131 ms
+#14: sukses (kode 200) 269 ms
+#15: sukses (kode 200) 358 ms
+#16: sukses (kode 200) 350 ms
+#17: sukses (kode 200) 119 ms
+#18: sukses (kode 200) 314 ms
+#19: sukses (kode 200) 1008 ms
+#20: sukses (kode 200) 2205 ms
+Ringkasan DENGAN retry: sukses 20, gagal 0, durasi maks 2205 ms
